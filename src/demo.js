@@ -24,7 +24,8 @@ async function main() {
   const slots = wanted.filter((s) => grid.has(s));
   const usable = slots.length >= 2 ? slots : [...grid].slice(0, 4);
   const teacher = lang === 'ar' ? 'أ. سارة' : 'Ms. Sara';
-  const href = `./#o=${encodeOffer(usable, { teacher, length: 60, maxPicks: 2 })}`;
+  const [title, description] = lang === 'ar' ? ['الرياضيات: الفصل ٣', 'يرجى إحضار دفترك.'] : ['Math, chapter 3', 'Please bring your notebook.'];
+  const href = `./#o=${encodeOffer(usable, { teacher, length: 60, maxPicks: 2, title, description })}`;
   document.querySelectorAll('[data-sample-link]').forEach((a) => { a.href = href; });
 }
 
