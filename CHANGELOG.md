@@ -4,7 +4,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
-## [Unreleased]
+## [0.2.2] - 2026-12-04
 
 ### Added
 - Offers now carry the **teacher's time zone**. Students see "Times are in the teacher's time zone" and a warning when their phone is on a different clock.

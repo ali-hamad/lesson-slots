@@ -76,7 +76,7 @@ Plain ES modules and no dependencies. The lessons code lives in `src/offer.js` (
 
 ## Versions
 
-Current version: **0.2.1**. See [CHANGELOG.md](CHANGELOG.md) and the [Releases](https://github.com/ali-hamad/lesson-slots/releases) page.
+Current version: **0.2.2**. See [CHANGELOG.md](CHANGELOG.md) and the [Releases](https://github.com/ali-hamad/lesson-slots/releases) page.
 
 ## Contributing
 Only the owner can push to this repository; everyone else contributes by pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
