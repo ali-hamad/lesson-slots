@@ -4,6 +4,7 @@ import { hasPin, verifyPin, DEFAULT_PIN } from './pin.js';
 import { initTelemetry, track, showTelemetryNote } from './telemetry.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays, lessonsSchedule } from './slots.js';
 import { encodeOffer, cleanName } from './offer.js';
+import { lengthLabel, buildOfferText } from './lessons.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
 import { whatsappLink, mailtoLink, looksLikeEmail, isValidPhone, normalizePhone } from './links.js';
 
@@ -15,6 +16,7 @@ const ATTEMPT_KEY = 'prov:attempt';
 const NAME_KEY = 'lessons:teacher'; // the teacher's name, remembered on this phone
 const LEN_KEY = 'lessons:length';
 const LIMIT_KEY = 'lessons:limit';
+const NAME_TRACKED_KEY = 'lessons:nameTracked'; // so "teacher-name-set" is counted once per phone
 
 async function main() {
   if (!(await ensureFresh())) return;
@@ -40,14 +42,14 @@ async function main() {
   $('main').hidden = false;
 
   // Lessons mode: a generic week (every day, 8 to 5) at the chosen lesson length. Clinic mode: the configured week.
-  const L = config.lessons || {};
-  const lengths = Array.isArray(L.lengths) && L.lengths.length ? L.lengths.map(Number) : [30, 60];
-  const limits = Array.isArray(L.maxPicks) && L.maxPicks.length ? L.maxPicks.map(Number) : [1, 2, 3, 4, 5];
+  const lessonCfg = config.lessons || {};
+  const lengths = Array.isArray(lessonCfg.lengths) && lessonCfg.lengths.length ? lessonCfg.lengths.map(Number) : [30, 60];
+  const limits = Array.isArray(lessonCfg.maxPicks) && lessonCfg.maxPicks.length ? lessonCfg.maxPicks.map(Number) : [1, 2, 3, 4, 5];
   const pickFrom = (key, options, fallback) => { const v = Number(safeGet(key)); return options.includes(v) ? v : (options.includes(fallback) ? fallback : options[0]); };
   const lessonLength = () => (lessons ? Number($('lessonLen').value) || lengths[0] : 0);
   const pickLimit = () => (lessons ? Number($('pickLimit').value) || limits[0] : 0);
   const teacherName = () => cleanName($('tName')?.value);
-  const lenLabel = (n) => (n === 60 ? t('lenHour') : t('lenMinutes', { n }));
+  const lenLabel = (n) => lengthLabel(n, t);
   if (lessons) {
     $('lessonBox').hidden = false;
     $('provTitleEl').textContent = t('provLessonsTitle');
@@ -57,12 +59,13 @@ async function main() {
     $('navSetup').hidden = true;
     $('tName').placeholder = t('teacherNamePlaceholder');
     $('tName').value = safeGet(NAME_KEY) || '';
+    if (safeGet(NAME_KEY)) safeSet(NAME_TRACKED_KEY, '1'); // a name saved before is not "new"
     $('lessonLen').innerHTML = lengths.map((n) => `<option value="${n}">${esc(lenLabel(n))}</option>`).join('');
-    $('lessonLen').value = String(pickFrom(LEN_KEY, lengths, Number(L.defaultLength) || 60));
+    $('lessonLen').value = String(pickFrom(LEN_KEY, lengths, Number(lessonCfg.defaultLength) || 60));
     $('pickLimit').innerHTML = limits.map((n) => `<option value="${n}">${n}</option>`).join('');
-    $('pickLimit').value = String(pickFrom(LIMIT_KEY, limits, Number(L.defaultMaxPicks) || 2));
+    $('pickLimit').value = String(pickFrom(LIMIT_KEY, limits, Number(lessonCfg.defaultMaxPicks) || 2));
   }
-  const computeBase = () => generateSlots(lessons ? lessonsSchedule(L, lessonLength()) : (config.schedule || {}), now, tz);
+  const computeBase = () => generateSlots(lessons ? lessonsSchedule(lessonCfg, lessonLength()) : (config.schedule || {}), now, tz);
   let base = computeBase();
   let extras = [];
   try { extras = JSON.parse(safeGet(EXTRA_KEY) || '[]').filter((s) => isFuture(s, now, tz)); } catch { /* ignore */ }
@@ -102,14 +105,12 @@ async function main() {
   const currentSlots = () => all.filter((s) => selected.has(s) && !booked.has(s));
   function buildLink() {
     const expiresAt = expiryDate();
-    const extra = lessons ? { teacher: teacherName(), length: lessonLength(), maxPicks: pickLimit() } : {};
+    // timeZone: the zone the times are written in, so students on another clock can be told
+    const extra = lessons ? { teacher: teacherName(), length: lessonLength(), maxPicks: pickLimit(), timeZone: tz } : {};
     return pageBase + '#o=' + encodeOffer(currentSlots(), { ...(expiresAt ? { expiresAt } : {}), ...extra });
   }
   const buildText = (link) => (lessons
-    ? fillTemplate(msgTemplate(config, lang, 'offerLessons'), {
-      teacher: teacherName() || t('yourTeacher'), length: lenLabel(lessonLength()), limit: pickLimit(),
-      slots: formatSlotList(currentSlots(), lang, undefined, { collapse: false }), link,
-    })
+    ? buildOfferText({ template: msgTemplate(config, lang, 'offerLessons'), teacher: teacherName(), length: lessonLength(), limit: pickLimit(), slots: currentSlots(), link, lang, t })
     : fillTemplate(msgTemplate(config, lang, 'offer'), {
       provider: providerName, slots: formatSlotList(currentSlots(), lang, (n) => t('everyMin', { n })), link,
     }));
@@ -239,8 +240,9 @@ async function main() {
     });
     $('pickLimit').addEventListener('change', () => { safeSet(LIMIT_KEY, $('pickLimit').value); refresh(); });
     $('tName').addEventListener('input', () => {
-      if (!safeGet(NAME_KEY) && cleanName($('tName').value)) track('teacher-name-set');
-      safeSet(NAME_KEY, cleanName($('tName').value));
+      const name = cleanName($('tName').value);
+      if (name && !safeGet(NAME_TRACKED_KEY)) { safeSet(NAME_TRACKED_KEY, '1'); track('teacher-name-set'); } // once, not every retype
+      safeSet(NAME_KEY, name);
       refresh();
     });
   }
@@ -261,11 +263,15 @@ async function main() {
     refresh(); // fresh expiry timestamp at the moment of sending
     return true;
   }
+  // One place counts a sent offer, whether it went through the WhatsApp link, email, or the share sheet.
+  function trackOfferSent(ch) {
+    track(`offer-sent-${ch === 'wa' ? 'whatsapp' : 'email'}`);
+    if (lessons) { track(`lesson-length-${lessonLength()}`); track(`pick-limit-${pickLimit()}`); }
+  }
   function afterSend(ch) {
     channel = ch;
     safeSet(ATTEMPT_KEY, ch); // survives a reload when the phone switches apps
-    track(`offer-sent-${ch === 'wa' ? 'whatsapp' : 'email'}`);
-    if (lessons) { track(`lesson-length-${lessonLength()}`); track(`pick-limit-${pickLimit()}`); }
+    trackOfferSent(ch);
     setTimeout(() => { prepareCheck(); $('check').hidden = false; $('check').scrollIntoView({ behavior: 'smooth' }); }, 400);
   }
   $('sendWa').addEventListener('click', (e) => { if (guard(e)) afterSend('wa'); });
@@ -301,7 +307,13 @@ async function main() {
       if (lessons && !teacherName()) { $('error').textContent = t('teacherNameRequired'); $('tName').focus(); return; }
       if (!currentSlots().length) { $('error').textContent = t('noneSelected'); return; }
       refresh();
-      try { await navigator.share({ text: $('msg').value }); channel = 'wa'; prepareCheck(); $('check').hidden = false; } catch { /* cancelled */ }
+      try {
+        await navigator.share({ text: $('msg').value });
+        channel = 'wa';
+        safeSet(ATTEMPT_KEY, 'wa');
+        trackOfferSent('wa'); // the share sheet used to go uncounted
+        prepareCheck(); $('check').hidden = false;
+      } catch { /* cancelled */ }
     });
   }
 

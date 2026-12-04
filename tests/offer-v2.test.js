@@ -83,3 +83,29 @@ test('lesson messages can list every time on its own', () => {
   assert.ok(!plain.includes('every'));
   assert.match(plain, /8:00 AM, 8:30 AM, 9:00 AM, 9:30 AM, 10:00 AM/);
 });
+
+test('the teacher\'s time zone travels in the offer, and an unknown zone is ignored, not fatal', () => {
+  const s = encodeOffer(SLOTS, { teacher: 'T', length: 60, maxPicks: 2, timeZone: 'Asia/Hebron' });
+  assert.match(s, /^[A-Za-z0-9._~-]+$/);
+  assert.equal(dec(s).timeZone, 'Asia/Hebron');
+  assert.equal(dec(encodeOffer(SLOTS, { teacher: 'T', length: 60, maxPicks: 2 })).timeZone, null);
+  assert.equal(dec(encodeOffer(SLOTS)).timeZone, null); // v1 offers have none
+  // not a zone Intl knows: the offer still works, just without a zone
+  assert.equal(encodeOffer(SLOTS, { teacher: 'T', timeZone: 'Mars/Olympus' }).includes('.z'), false);
+  const forged = 'v2.z' + Buffer.from('Mars/Olympus').toString('base64url') + '.20300107-480';
+  assert.equal(dec(forged).timeZone, null);
+  assert.equal(dec('v2.zAAAA!.20300107-480'), null); // malformed segment
+  assert.equal(dec('v1.z' + Buffer.from('UTC').toString('base64url') + '.20300107-480'), null); // zones are v2 only
+});
+
+test('"is it still in the future?" is judged in the offer\'s own zone, not the viewer\'s', () => {
+  const slot = ['2030-01-07T09:00'];
+  const now = new Date('2030-01-07T00:30:00Z'); // 00:30 in UTC, but already 13:30 in Auckland
+  const inUtc = decodeOffer(encodeOffer(slot, { teacher: 'T', timeZone: 'UTC' }), now, 'Pacific/Auckland');
+  assert.equal(inUtc.expired, false); // the teacher's clock says 00:30: 09:00 is ahead
+  assert.equal(inUtc.slots.length, 1);
+  const inAuckland = decodeOffer(encodeOffer(slot, { teacher: 'T', timeZone: 'Pacific/Auckland' }), now, 'UTC');
+  assert.equal(inAuckland.expired, true); // the teacher's clock says 13:30: 09:00 has passed
+  const noZone = decodeOffer(encodeOffer(slot, { teacher: 'T' }), now, 'Pacific/Auckland'); // no zone: the viewer's, as before
+  assert.equal(noZone.expired, true);
+});

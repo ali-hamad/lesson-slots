@@ -67,3 +67,25 @@ _Avoid_: Approval
 **Appointment**:
 A Slot that the Provider has confirmed for a Client.
 _Avoid_: Booking, reservation
+
+## Lessons mode
+
+**Teacher**:
+The person who sends an Offer of lesson times (the Provider's role in lessons mode).
+_Avoid_: Tutor, instructor
+
+**Student**:
+The person who picks lesson times from an Offer and replies in the same chat (the Client's role in lessons mode). Only the student's name is typed.
+_Avoid_: Child, pupil
+
+**Lesson length**:
+How long each lesson is (30 minutes or 1 hour), chosen by the teacher per Offer and shown in both messages.
+
+**Pick limit**:
+The most times a student may choose from one Offer (1 to 5), set by the teacher per Offer. With a limit of 1 a new tap replaces the old pick.
+
+**Generic week**:
+The teacher's grid: every day of the next 8 days (Friday included), 08:00 to 17:00. Availability is never stored; the teacher ticks times each time.
+
+**Teacher's time zone**:
+The zone the Offer's wall-clock times are written in, carried in the link. A student whose phone is on a different clock sees a note and a warning.

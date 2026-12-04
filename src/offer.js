@@ -2,6 +2,7 @@
 //
 //   v1[.e<base36 epoch minutes>].<YYYYMMDD>-<minuteOfDay>_<start>~<end>~<step>_...[.<YYYYMMDD>-...]
 //   v2 adds, before the day groups:  n<teacher name, base64url of UTF-8>  l<lesson minutes>  m<max picks>
+//                                    z<teacher's time zone, base64url of UTF-8, e.g. Asia/Hebron>
 //
 // v1 is still what clinic offers use (no lesson fields), so those links never change.
 // No localized text is stored in an Offer, only the teacher's own typed name in v2.
@@ -39,7 +40,11 @@ function b64urlDecode(text) {
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
-export function encodeOffer(slots, { expiresAt, teacher, length, maxPicks } = {}) {
+function isUsableZone(zone) {
+  try { new Intl.DateTimeFormat('en', { timeZone: zone }); return true; } catch { return false; }
+}
+
+export function encodeOffer(slots, { expiresAt, teacher, length, maxPicks, timeZone } = {}) {
   const groups = new Map();
   for (const s of [...new Set(slots)].sort()) {
     const p = parseSlot(s);
@@ -59,7 +64,7 @@ export function encodeOffer(slots, { expiresAt, teacher, length, maxPicks } = {}
     }
     return out.join('_');
   };
-  const lesson = teacher !== undefined || length !== undefined || maxPicks !== undefined;
+  const lesson = teacher !== undefined || length !== undefined || maxPicks !== undefined || timeZone !== undefined;
   const parts = [lesson ? 'v2' : 'v1'];
   if (expiresAt instanceof Date && !Number.isNaN(expiresAt.getTime())) {
     parts.push('e' + Math.floor(expiresAt.getTime() / 60000).toString(36));
@@ -69,14 +74,16 @@ export function encodeOffer(slots, { expiresAt, teacher, length, maxPicks } = {}
     if (name) parts.push('n' + b64urlEncode(name));
     if (Number.isInteger(length) && length >= 5 && length <= 240) parts.push('l' + length);
     if (Number.isInteger(maxPicks) && maxPicks >= 1 && maxPicks <= 9) parts.push('m' + maxPicks);
+    if (typeof timeZone === 'string' && timeZone.length <= 64 && isUsableZone(timeZone)) parts.push('z' + b64urlEncode(timeZone));
   }
   for (const [key, mins] of groups) parts.push(`${key}-${pack(mins)}`);
   return parts.join('.');
 }
 
 /**
- * Returns { slots, expiresAt, expired, teacher, length, maxPicks } or null if the string is not a valid Offer.
- * `teacher`, `length` and `maxPicks` are null for v1 offers. Past Slots are dropped. The Offer is expired when
+ * Returns { slots, expiresAt, expired, teacher, length, maxPicks, timeZone } or null if the string is not a valid Offer.
+ * `teacher`, `length`, `maxPicks` and `timeZone` are null for v1 offers (and `timeZone` for v2 offers without one).
+ * "Is it still in the future?" is judged in the offer's own time zone when it has one, else in `timeZone` (the viewer's). Past Slots are dropped. The Offer is expired when
  * its explicit expiry has passed or when no future Slot remains (i.e. the last Slot has passed).
  */
 export function decodeOffer(str, now, timeZone) {
@@ -88,6 +95,7 @@ export function decodeOffer(str, now, timeZone) {
   let teacher = null;
   let length = null;
   let maxPicks = null;
+  let offerZone = null;
   const slots = [];
   for (const part of parts.slice(1)) {
     if (part.startsWith('e')) {
@@ -95,7 +103,7 @@ export function decodeOffer(str, now, timeZone) {
       expiresAt = new Date(parseInt(part.slice(1), 36) * 60000);
       continue;
     }
-    if (version === 'v2' && /^[nlm]/.test(part)) {
+    if (version === 'v2' && /^[nlmz]/.test(part)) {
       const kind = part[0];
       if (kind === 'n') {
         if (!/^n[A-Za-z0-9_-]{1,220}$/.test(part)) return null;
@@ -105,6 +113,11 @@ export function decodeOffer(str, now, timeZone) {
       } else if (kind === 'l') {
         if (!/^l\d{1,3}$/.test(part)) return null;
         length = clamp(Number(part.slice(1)), 5, 240);
+      } else if (kind === 'z') {
+        if (!/^z[A-Za-z0-9_-]{1,100}$/.test(part)) return null;
+        const zone = b64urlDecode(part.slice(1));
+        if (zone === null) return null;
+        offerZone = zone.length <= 64 && isUsableZone(zone) ? zone : null; // an unknown zone is ignored, not fatal
       } else {
         if (!/^m\d$/.test(part)) return null;
         maxPicks = clamp(Number(part.slice(1)), 1, 9);
@@ -121,7 +134,8 @@ export function decodeOffer(str, now, timeZone) {
     }
   }
   if (!slots.length) return null;
-  const future = slots.filter((s) => isFuture(s, now, timeZone));
+  const judgedIn = offerZone || timeZone;
+  const future = slots.filter((s) => isFuture(s, now, judgedIn));
   const expired = future.length === 0 || (expiresAt !== null && expiresAt.getTime() <= now.getTime());
-  return { slots: expired ? [] : future, expiresAt, expired, teacher, length, maxPicks };
+  return { slots: expired ? [] : future, expiresAt, expired, teacher, length, maxPicks, timeZone: offerZone };
 }

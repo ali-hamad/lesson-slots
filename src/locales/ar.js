@@ -113,6 +113,8 @@ export const ar = {
     lessonPickInfo: 'مدة كل درس {length}. اختر حتى {n}.',
     lessonPickInfoNoLen: 'اختر حتى {n}.',
     lessonDisclaimer: 'سيؤكد معلمك اختيارك عبر واتساب.',
+    lessonTz: 'الأوقات حسب المنطقة الزمنية للمعلم: {tz}.',
+    lessonTzDiffers: 'هاتفك مضبوط على منطقة زمنية مختلفة ({device}). إذا بدت لك ساعة خاطئة فتأكد منها مع معلمك.',
     lessonSelectedCount: 'تم اختيار {k} من {n}',
     lessonContinue: 'متابعة',
     lessonLimitReached: 'يمكنك اختيار حتى {n} فقط.',

@@ -113,6 +113,8 @@ export const en = {
     lessonPickInfo: 'Each lesson is {length}. Pick up to {n}.',
     lessonPickInfoNoLen: 'Pick up to {n}.',
     lessonDisclaimer: 'Your teacher will confirm your choice in WhatsApp.',
+    lessonTz: "Times are in the teacher's time zone: {tz}.",
+    lessonTzDiffers: 'Your phone is set to a different time zone ({device}). If an hour looks wrong, check it with your teacher.',
     lessonSelectedCount: '{k} of {n} selected',
     lessonContinue: 'Continue',
     lessonLimitReached: 'You can pick up to {n}.',

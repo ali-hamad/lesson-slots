@@ -6,6 +6,7 @@
 import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, loadBooked, isTemplate, showTemplateBanner, isLessons, timeZoneOf } from './common.js';
 import { generateSlots, groupByDate } from './slots.js';
 import { decodeOffer } from './offer.js';
+import { lengthLabel, buildPickText, applyPick, resumablePicks, zoneStatus } from './lessons.js';
 import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
 import { initTelemetry, track, showTelemetryNote } from './telemetry.js';
 import { normalizePhone, isValidPhone, whatsappLink, mailtoLink } from './links.js';
@@ -61,6 +62,7 @@ async function main() {
   const provider = config.provider || {};
   const now = new Date();
   // mode 'book': the client chose a time. mode 'ask': the client is asking the Provider for times.
+  // mode 'lesson' (lessons mode): a student choosing up to the teacher's limit.
   const state = { mode: 'book', slot: null, channel: null, attempted: false };
 
   const hasWa = lessons || Boolean(provider.whatsapp); // lessons: WhatsApp opens its chooser, no number
@@ -73,7 +75,7 @@ async function main() {
   function renderContact() {
     const row = $('contactRow');
     row.innerHTML = '';
-    if (provider.whatsapp) row.insertAdjacentHTML('beforeend', `<a class="btn wa" target="_blank" rel="noopener" href="${esc(whatsappLink(provider.whatsapp, ''))}">${esc(t('whatsapp'))}</a>`);
+    if (provider.whatsapp && !lessons) row.insertAdjacentHTML('beforeend', `<a class="btn wa" target="_blank" rel="noopener" href="${esc(whatsappLink(provider.whatsapp, ''))}">${esc(t('whatsapp'))}</a>`);
     if (hasMail) row.insertAdjacentHTML('beforeend', `<a class="btn" href="${esc(mailtoLink(provider.email, '', ''))}">${esc(t('email'))}</a>`);
   }
   function showMessage(title, body) {
@@ -96,7 +98,7 @@ async function main() {
     slots = offer.slots;
     if (offer.expiresAt) {
       const when = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : lang, {
-        timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+        timeZone: offer.timeZone || tz, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
       }).format(offer.expiresAt);
       $('expiryNote').textContent = t('expiresAt', { when });
       $('expiryNote').hidden = false;
@@ -111,18 +113,23 @@ async function main() {
   if (offer && !slots.length) return lessons ? showMessage(t('expiredTitle'), t('lessonsExpiredBody')) : showMessage(t('contactUs'), t('noSlots'));
 
   // --- lessons: what the teacher allowed, and the student's picks
-  const lenLabel = (n) => (n === 60 ? t('lenHour') : t('lenMinutes', { n }));
   const teacher = offer?.teacher || '';
   const lessonLen = offer?.length || null;
-  const maxPicks = lessons ? Math.max(1, Math.min(offer?.maxPicks || 1, slots.length || 1)) : 1;
-  const picks = new Set();
+  const maxPicks = lessons ? Math.max(1, offer?.maxPicks || 1) : 1; // the teacher's number, exactly as in their message
+  let picks = new Set();
   if (lessons) {
     $('pickTitleEl').textContent = teacher ? t('lessonOfferTitle', { teacher }) : t('lessonOfferTitleNoName');
-    $('lessonPickInfo').textContent = lessonLen ? t('lessonPickInfo', { length: lenLabel(lessonLen), n: maxPicks }) : t('lessonPickInfoNoLen', { n: maxPicks });
+    $('lessonPickInfo').textContent = lessonLen ? t('lessonPickInfo', { length: lengthLabel(lessonLen, t), n: maxPicks }) : t('lessonPickInfoNoLen', { n: maxPicks });
     $('lessonInfo').hidden = false;
     $('pickBar').hidden = false;
     $('nameLabel').textContent = t('studentName');
     $('disclaimerEl').textContent = t('lessonDisclaimer');
+    if (offer?.timeZone) {
+      // Times are the teacher's wall-clock times: say whose clock, and warn when this phone is on another one.
+      $('tzNote').textContent = t('lessonTz', { tz: offer.timeZone });
+      $('tzNote').hidden = false;
+      if (zoneStatus(offer.timeZone, tz, now).differs) { $('tzWarn').textContent = t('lessonTzDiffers', { device: tz }); $('tzWarn').hidden = false; }
+    }
   }
 
   // --- render the times (offer link, or the optional public list)
@@ -141,11 +148,7 @@ async function main() {
   function messageText() {
     const v = val();
     if (state.mode === 'lesson') {
-      const hello = teacher ? t('lessonHello', { teacher }) : t('lessonHelloNoName');
-      const list = [...picks].sort().map((s) => `\u2022 ${formatSlot(s, lang)}`).join('\n');
-      let text = fillTemplate(msgTemplate(config, lang, 'lessonPick'), { hello, name: v.name, length: lessonLen ? lenLabel(lessonLen) : '', slots: list }).replace(' ()', '');
-      if (v.note) text += `\n${msgTemplate(config, lang, 'noteLabel')}: ${v.note}`;
-      return text;
+      return buildPickText({ template: msgTemplate(config, lang, 'lessonPick'), noteLabel: msgTemplate(config, lang, 'noteLabel'), teacher, name: v.name, length: lessonLen, picks, note: v.note, lang, t });
     }
     const asking = state.mode === 'ask';
     const tpl = msgTemplate(config, lang, asking ? 'ask' : 'booking');
@@ -207,11 +210,9 @@ async function main() {
   }
   function togglePick(slot) {
     $('pickMsg').textContent = '';
-    if (picks.has(slot)) picks.delete(slot);
-    else if (picks.size >= maxPicks) {
-      if (maxPicks > 1) { $('pickMsg').textContent = t('lessonLimitReached', { n: maxPicks }); return; }
-      picks.clear(); picks.add(slot); // a limit of one: the new tap replaces the old pick
-    } else picks.add(slot);
+    const result = applyPick(picks, slot, maxPicks); // a limit of one replaces the old pick
+    if (result.refused) { $('pickMsg').textContent = t('lessonLimitReached', { n: maxPicks }); return; }
+    picks = result.picks;
     paintPicks();
   }
   function openLessonForm() {
@@ -338,11 +339,11 @@ async function main() {
   // restore an unsent Draft
   try {
     const d = JSON.parse(safeGet(DRAFT_KEY) || 'null');
-    const lessonDraft = lessons && d && d.mode === 'lesson' && Array.isArray(d.picks) && d.picks.length > 0 && d.picks.length <= maxPicks && d.picks.every((p) => slots.includes(p));
-    const resumable = d && (lessons ? lessonDraft : ((d.mode === 'ask' && !offer) || (d.mode !== 'ask' && slots.includes(d.slot))));
+    const lessonPicks = lessons ? resumablePicks(d, slots, maxPicks) : null; // only times still offered, at most the limit
+    const resumable = d && (lessons ? Boolean(lessonPicks) : ((d.mode === 'ask' && !offer) || (d.mode !== 'ask' && slots.includes(d.slot))));
     if (resumable) {
       $('fName').value = d.name || ''; $('fPhone').value = d.phone || ''; $('fNote').value = d.note || '';
-      if (lessons) { d.picks.forEach((p) => picks.add(p)); paintPicks(); openLessonForm(); } else if (d.mode === 'ask') openAsk(); else selectSlot(d.slot);
+      if (lessons) { lessonPicks.forEach((p) => picks.add(p)); paintPicks(); openLessonForm(); } else if (d.mode === 'ask') openAsk(); else selectSlot(d.slot);
       if (d.status === 'attempted' && (d.channel === 'wa' || d.channel === 'mail')) {
         state.attempted = true; state.channel = d.channel;
         prepareCheck(); show('check');

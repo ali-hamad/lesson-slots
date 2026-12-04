@@ -4,6 +4,20 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
+## [Unreleased]
+
+### Added
+- Offers now carry the **teacher's time zone**. Students see "Times are in the teacher's time zone" and a warning when their phone is on a different clock.
+- Tests for the lesson messages and link logic (`src/lessons.js`).
+
+### Fixed
+- The teacher's own send through the **share sheet** is now counted in usage counts.
+- `teacher-name-set` is counted once per phone, not on every retype.
+- The pick limit shown to students is exactly the teacher's number (it was silently lowered to the number of offered times).
+- A saved draft is restored only with times that are still offered.
+- The expiry time on the student page is shown in the teacher's time zone.
+- The stray clinic contact link no longer appears on the lessons page.
+
 ## [0.2.1] - 2026-12-04
 
 Every weekday offered (Friday included), up to 5 picks per student, and anonymous usage counts. No change to `config.json` is needed for existing copies, but copy `lessons.daysAhead: 8` and `maxPicks: [1, 2, 3, 4, 5]` into yours to get the same behaviour.

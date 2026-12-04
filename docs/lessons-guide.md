@@ -36,4 +36,4 @@ Your teacher confirms in WhatsApp.
 | WhatsApp does not open | Tap **Copy message** (or the share button if you see it) and paste the message into WhatsApp yourself. |
 | WhatsApp opens but I cannot find the chat | Search for your teacher or the group name inside WhatsApp's list. |
 | The link says it is not valid | Ask the teacher to send a new link. |
-| The times look wrong by some hours | The page uses your phone's time zone: check your phone's date and time settings. |
+| The times look wrong by some hours | The times are in the teacher's time zone (shown on the page). If your phone is on another one, a warning appears: check the hour with your teacher. |
