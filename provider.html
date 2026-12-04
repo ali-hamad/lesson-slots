@@ -15,13 +15,22 @@
     <div class="titles"><h1 id="brandTitle"></h1><p id="brandTagline"></p></div>
     <button id="langBtn" type="button" hidden></button>
   </header>
-  <div class="nav" style="margin-bottom:8px"><a href="./" data-i18n="openPublic"></a><a href="setup.html" data-i18n="openSetup"></a></div>
+  <div class="nav" style="margin-bottom:8px"><a href="./" data-i18n="openPublic"></a><a id="navSetup" href="setup.html" data-i18n="openSetup"></a></div>
   <p id="templateBanner" class="banner" hidden></p>
   <p id="fatal" class="error" hidden></p>
 
   <section class="card" id="main" hidden>
-    <h2 data-i18n="provTitle"></h2>
-    <p class="muted" data-i18n="provHelp"></p>
+    <h2 id="provTitleEl" data-i18n="provTitle"></h2>
+    <p id="provHelpEl" class="muted" data-i18n="provHelp"></p>
+    <div id="lessonBox" hidden>
+      <label for="tName" data-i18n="teacherName"></label>
+      <input id="tName" autocomplete="name" maxlength="40">
+      <div class="row">
+        <div><label for="lessonLen" data-i18n="lessonLength"></label><select id="lessonLen"></select></div>
+        <div><label for="pickLimit" data-i18n="pickLimit"></label><select id="pickLimit"></select></div>
+      </div>
+      <p class="muted" data-i18n="chooserHint"></p>
+    </div>
     <p id="tzNote" class="muted"></p>
     <div class="tools">
       <button id="allBtn" type="button" data-i18n="selectAll"></button>
@@ -48,9 +57,11 @@
       </div>
     </details>
 
-    <label for="recipient" data-i18n="recipient"></label>
-    <input id="recipient" dir="ltr" autocomplete="off">
-    <p class="muted" data-i18n="recipientHint"></p>
+    <div id="recipientBox">
+      <label for="recipient" data-i18n="recipient"></label>
+      <input id="recipient" dir="ltr" autocomplete="off">
+      <p class="muted" data-i18n="recipientHint"></p>
+    </div>
 
     <label for="expiry" data-i18n="validFor"></label>
     <div class="row" style="margin-top:0">
