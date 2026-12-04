@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
+## [0.1.0] - 2026-12-04
+
+Started lesson-slots from appointment-slots 1.0.1 (full history kept; the `upstream` remote points to appointment-slots). Telemetry is off. The lessons mode is planned in `docs/PLAN.md`; the entries below are the inherited history.
+
 ## [1.0.1] - 2026-11-28
 
 Patch release: PIN behaviour and documentation fixes. No change to `config.json` is needed.

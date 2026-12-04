@@ -1,7 +1,7 @@
 {
-  "name": "appointment-slots",
-  "version": "1.0.1",
-  "description": "Free, forkable appointment booking over WhatsApp and email. Runs on GitHub Pages.",
+  "name": "lesson-slots",
+  "version": "0.1.0",
+  "description": "Free slot picker for teachers and children over WhatsApp. Runs on GitHub Pages.",
   "type": "module",
   "license": "MIT",
   "scripts": {

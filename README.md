@@ -1,4 +1,8 @@
-# appointment-slots
+# lesson-slots
+
+> **Work in progress.** A slot picker for teachers and children: a teacher picks a few times from a generic week (30 minutes or 1 hour, 8 AM to 5 PM), sends them on WhatsApp, and the student picks up to the number the teacher allowed and sends the choice back to the teacher or the group. No stored availability, no phone numbers, no accounts. The design and the build plan are in [docs/PLAN.md](docs/PLAN.md).
+>
+> This project started from [appointment-slots](https://github.com/ali-hamad/appointment-slots) v1.0.1. Everything below still describes that app until the lessons mode lands.
 
 A free, forkable booking page for anyone who sells their time: clinics, tutors, barbers, consultants.
 
@@ -6,13 +10,13 @@ You send a client your open time slots as **one link** over WhatsApp or email. T
 
 > **Two things to know before you use this template**
 > 1. **It is a template with sample data** ("Dr. Sample / Sample Clinic", a fictional phone number). Every page shows a *"this is a template"* banner with a **Start setup** link until you set it up. Fill in your own details there and save the generated `config.json` (step-by-step: [docs/user-guide.md](docs/user-guide.md)). **Setup and the provider page ask for a PIN. The default PIN is `1234`** (so type 1, 2, 3, 4 the first time) and you change it in Setup.
-> 2. **Anonymous usage counts are on by default.** Copies report anonymous event counts (never names, phone numbers or times) to the project maintainer. Clients and the setup page show a notice, and you can switch it off with `"telemetry": false` in `config.json`. Details: [docs/telemetry.md](docs/telemetry.md).
+> 2. **Anonymous usage counts are OFF in this project** (it is used with children). The code is still there; see [docs/telemetry.md](docs/telemetry.md).
 
 - **Offer links** carry exactly the slots you chose. They expire after the last slot passes, or earlier if you set a time limit (2 hours to 7 days, or custom).
 - **Any time, any length.** Working hours can start at any minute (10:10, 11:15) with any slot length (10, 15, 20 minutes), per day. When sending, add extra one-off times or fill a range, e.g. "10:10 to 15:00 every 10 minutes".
 - **Provider PIN.** The provider page and Setup are locked with a PIN, always, including the first time. The default is **1234** (type 1, 2, 3, 4); change it in Setup (4–8 digits). It is a simple lock, not strong security; see [docs/deploy.md](docs/deploy.md) for real protection. Setup is only reachable from the provider page.
 - **Default week.** Saturday to Thursday, 9:00 AM to 5:30 PM in half-hour slots (Friday off). Change days, hours and slot length in Setup.
-- **Anonymous usage counts for the project maintainer**, on by default and disclosed on the pages; any site can opt out. See [docs/telemetry.md](docs/telemetry.md).
+- **Anonymous usage counts:** off in this project; see [docs/telemetry.md](docs/telemetry.md).
 - **Mobile first.** Clients and the Provider mostly use phones; every page is designed for a phone screen first.
 - **Clients see only what you offer.** A link shows exactly the times you ticked; a damaged link shows "not valid", never your full schedule. The home page does not list your times: it offers **Ask for an available time** (the client sends you a message and you reply with a link) and a **Provider** button for you. Listing all open times on the home page is an option you can switch on in setup.
 - **Request, not auto-booking.** A booking is a request until you reply to confirm it. With the optional Cloudflare admin mode you can mark times as booked so they disappear from every link. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).
@@ -88,7 +92,7 @@ A one-tap "Confirm / Sorry, taken" reply helper for the Provider, an optional sh
 
 ## Anonymous usage counts
 
-So the maintainer can tell whether the app is used at all, copies of this repository report anonymous counts (visits, links opened, requests sent, a few provider features; never names, phone numbers or times) together with the site's address. **It is on by default**, shown to clients and in Setup, and any site can opt out with `"telemetry": false` in `config.json`. See [docs/telemetry.md](docs/telemetry.md).
+Off in this project. The mechanism inherited from appointment-slots is documented in [docs/telemetry.md](docs/telemetry.md).
 
 ## Versions
 
