@@ -38,10 +38,12 @@
     "maxPicks": [
       1,
       2,
-      3
+      3,
+      4,
+      5
     ],
     "defaultMaxPicks": 2,
-    "daysAhead": 7
+    "daysAhead": 8
   },
   "messages": {}
 }

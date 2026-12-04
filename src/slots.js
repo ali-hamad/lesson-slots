@@ -98,14 +98,15 @@ export function expandRange(date, from, to, length, max = 200) {
 }
 
 /**
- * The generic week used in lessons mode: every day, the same hours (default 08:00 to 17:00), at the chosen
+ * The generic week used in lessons mode: every day (Friday included), the same hours (default 08:00 to 17:00), at the chosen
  * lesson length. Nothing about a teacher's availability is stored: the teacher just picks from this grid.
  */
 export function lessonsSchedule(lessons = {}, length = 60) {
   const [start, end] = Array.isArray(lessons.hours) && lessons.hours.length === 2 ? lessons.hours : ['08:00', '17:00'];
   const week = {};
   for (const d of DAY_KEYS) week[d] = [[start, end]];
-  return { slotMinutes: length, daysAhead: lessons.daysAhead || 7, minNoticeMinutes: lessons.minNoticeMinutes ?? 0, daysOff: [], week };
+  // 8 days: a full Friday (or any weekday) is always inside the window, even late on that weekday.
+  return { slotMinutes: length, daysAhead: lessons.daysAhead || 8, minNoticeMinutes: lessons.minNoticeMinutes ?? 0, daysOff: [], week };
 }
 
 /** Group Slots by date: [{ date, times: ['09:00', ...] }] */

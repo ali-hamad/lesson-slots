@@ -11,8 +11,8 @@ A free slot picker for **teachers and students**, over WhatsApp. A teacher taps 
 **The teacher** (on their own phone, nothing to set up):
 1. Types their name once; the phone remembers it.
 2. Chooses the lesson length: **30 minutes or 1 hour**.
-3. Taps the times they can teach from a generic week: every day, **8:00 AM to 5:00 PM**.
-4. Chooses how many times a student may pick: **1, 2 or 3**.
+3. Taps the times they can teach from a generic week: every day of the week **including Friday**, **8:00 AM to 5:00 PM** (the next 8 days).
+4. Chooses how many times a student may pick: **1 to 5**.
 5. Taps **Send via WhatsApp** and chooses the student or the WhatsApp group in WhatsApp's own chooser. No number is typed.
 
 **The student** (opens the link):
@@ -50,11 +50,11 @@ The site above is enough for any teacher, because nothing is configured per teac
   "mode": "lessons",
   "brand": { "title": { "en": "Lesson times", "ar": "مواعيد الدروس" }, "accent": "#0f766e", "logo": "assets/logo.svg" },
   "locale": { "defaultLanguage": "en", "languages": ["en", "ar"], "timeZone": "auto" },
-  "lessons": { "hours": ["08:00", "17:00"], "lengths": [30, 60], "defaultLength": 60, "maxPicks": [1, 2, 3], "defaultMaxPicks": 2, "daysAhead": 7 }
+  "lessons": { "hours": ["08:00", "17:00"], "lengths": [30, 60], "defaultLength": 60, "maxPicks": [1, 2, 3, 4, 5], "defaultMaxPicks": 2, "daysAhead": 8 }
 }
 ```
 - `timeZone: "auto"` uses each phone's own time zone (teachers and students are in the same place); or put a zone such as `Asia/Hebron`.
-- `hours` is the grid every day; `lengths` and `maxPicks` are the choices the teacher sees; `daysAhead` is how many days the grid covers.
+- `hours` is the grid every day; `lengths` and `maxPicks` are the choices the teacher sees; `daysAhead` is how many days the grid covers (8 keeps every weekday, Friday included, available at any time).
 - Text is available in English and Arabic (right-to-left); names and titles accept `{ "en": "...", "ar": "..." }`.
 
 ## Limits worth knowing

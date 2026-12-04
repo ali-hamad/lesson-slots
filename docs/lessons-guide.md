@@ -6,8 +6,8 @@ No coding and no account are needed. Everything works on a phone.
 1. Open **https://ali-hamad.github.io/lesson-slots/** and tap **I am a teacher: send lesson times**. Bookmark that page or add it to your phone's home screen (browser menu, *Add to Home Screen*).
 2. Type **your name** (students see it). The phone remembers it next time.
 3. Choose the **lesson length**: 30 minutes or 1 hour.
-4. Choose **how many times a student can pick** (1, 2 or 3).
-5. Tap the **times you can teach**. The grid shows every day, 8:00 AM to 5:00 PM. Tap a time again to remove it. Need a time that is not in the grid (for example 8:15)? Open **Add extra times**.
+4. Choose **how many times a student can pick** (1 to 5).
+5. Tap the **times you can teach**. The grid shows the next 8 days, every day of the week including Friday, 8:00 AM to 5:00 PM. Tap a time again to remove it. Need a time that is not in the grid (for example 8:15)? Open **Add extra times**.
 6. Optional: **Link valid for** lets the link stop working after a few hours or days.
 7. Tap **Send via WhatsApp**. WhatsApp opens with the message ready and asks **who to send it to**: choose the student, or the group that includes the student. Press Send.
 8. Back on the page, tap **Yes, it was sent**. If something went wrong, tap **Edit & resend** or **Copy message**.

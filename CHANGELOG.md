@@ -4,6 +4,12 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
+## [Unreleased]
+
+### Changed
+- The teacher's grid now covers the **next 8 days**, so every weekday, **Friday included**, is always offered. With 7 days, late on a Friday the window ended the day before the next Friday and Friday disappeared.
+- A teacher can let a student pick **up to 5** times (the pick limit now offers 1 to 5).
+
 ## [0.2.0] - 2026-12-04
 
 First release of the lessons mode. Checked by the maintainer on a phone: WhatsApp's chooser, opened with no number, **lists WhatsApp groups**, so a teacher can send to a group and students can reply to it.

@@ -41,7 +41,7 @@ async function main() {
   // Lessons mode: a generic week (every day, 8 to 5) at the chosen lesson length. Clinic mode: the configured week.
   const L = config.lessons || {};
   const lengths = Array.isArray(L.lengths) && L.lengths.length ? L.lengths.map(Number) : [30, 60];
-  const limits = Array.isArray(L.maxPicks) && L.maxPicks.length ? L.maxPicks.map(Number) : [1, 2, 3];
+  const limits = Array.isArray(L.maxPicks) && L.maxPicks.length ? L.maxPicks.map(Number) : [1, 2, 3, 4, 5];
   const pickFrom = (key, options, fallback) => { const v = Number(safeGet(key)); return options.includes(v) ? v : (options.includes(fallback) ? fallback : options[0]); };
   const lessonLength = () => (lessons ? Number($('lessonLen').value) || lengths[0] : 0);
   const pickLimit = () => (lessons ? Number($('pickLimit').value) || limits[0] : 0);
