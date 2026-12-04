@@ -4,7 +4,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-04
+
+Every weekday offered (Friday included), up to 5 picks per student, and anonymous usage counts. No change to `config.json` is needed for existing copies, but copy `lessons.daysAhead: 8` and `maxPicks: [1, 2, 3, 4, 5]` into yours to get the same behaviour.
 
 ### Changed
 - **Anonymous usage counts are on**, reporting event names only to this project's own GoatCounter site `lesson-slots` (never names, phone numbers, notes or chosen times). A notice is shown on the home, teacher and setup pages, and `"telemetry": false` opts out.
