@@ -110,6 +110,8 @@ export const en = {
     lessonOfferTitle: '{teacher}: choose your lesson times',
     lessonOfferTitleNoName: 'Choose your lesson times',
     lessonPickInfo: 'Each lesson is {length}. Pick up to {n}.',
+    lessonPickInfoNoLen: 'Pick up to {n}.',
+    lessonDisclaimer: 'Your teacher will confirm your choice in WhatsApp.',
     lessonSelectedCount: '{k} of {n} selected',
     lessonContinue: 'Continue',
     lessonLimitReached: 'You can pick up to {n}.',

@@ -110,6 +110,8 @@ export const ar = {
     lessonOfferTitle: '{teacher}: اختر مواعيد دروسك',
     lessonOfferTitleNoName: 'اختر مواعيد دروسك',
     lessonPickInfo: 'مدة كل درس {length}. اختر حتى {n}.',
+    lessonPickInfoNoLen: 'اختر حتى {n}.',
+    lessonDisclaimer: 'سيؤكد معلمك اختيارك عبر واتساب.',
     lessonSelectedCount: 'تم اختيار {k} من {n}',
     lessonContinue: 'متابعة',
     lessonLimitReached: 'يمكنك اختيار حتى {n} فقط.',

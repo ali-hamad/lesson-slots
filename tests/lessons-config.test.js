@@ -48,3 +48,13 @@ test('lessonsSchedule has sane defaults', () => {
   assert.equal(s.daysAhead, 7);
   assert.deepEqual(s.week.sun, [['08:00', '17:00']]);
 });
+
+test('a real PNG thumbnail is configured, because WhatsApp link previews ignore SVG', () => {
+  const file = new URL('../' + config.brand.thumbnail, import.meta.url);
+  assert.match(config.brand.thumbnail, /\.png$/);
+  const bytes = readFileSync(file);
+  assert.deepEqual([...bytes.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'PNG signature');
+  assert.ok(bytes.length > 5000, 'not an empty or broken image'); // a blank rendering is only a couple of KB
+  assert.equal(bytes.readUInt32BE(16), 512); // width
+  assert.equal(bytes.readUInt32BE(20), 512); // height
+});

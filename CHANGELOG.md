@@ -4,6 +4,18 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
+## [Unreleased]
+
+### Added
+- **Lessons mode** (`"mode": "lessons"`, now the shipped `config.json`): teachers and students, over WhatsApp only.
+- **Teacher page:** remembered name, lesson length (30 minutes or 1 hour), a per-offer pick limit (1, 2 or 3), a generic week (every day, 08:00 to 17:00), nothing ticked to start; no PIN, no setup, no recipient field; sends through WhatsApp's own chooser (no number), with the native Share button as a backup.
+- **Student page:** pick up to the teacher's limit (a limit of 1 replaces the earlier pick), child's name only, message listing every pick and the teacher, reminder to reply in the chat where the link arrived, resume after a reload.
+- **Offer format v2:** teacher name (base64url, cleaned), lesson length and pick limit inside the link; clinic offers stay v1.
+- `timeZone: "auto"` (each device's own time zone), usage events for the lessons features (reported only if telemetry is switched on), tests that keep English and Arabic text in sync, and a guide for teachers and families (`docs/lessons-guide.md`).
+
+### Changed
+- The clinic template config moved to `examples/clinic-template.config.json`; clinic mode still works unchanged.
+
 ## [0.1.0] - 2026-12-04
 
 Started lesson-slots from appointment-slots 1.0.1 (full history kept; the `upstream` remote points to appointment-slots). Usage counts are off for now; when switched on they report event names only to this project's own GoatCounter site (`lesson-slots`). The lessons mode is planned in `docs/PLAN.md`; the entries below are the inherited history.

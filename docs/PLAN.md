@@ -1,6 +1,6 @@
 # Plan: lessons mode
 
-Status: **planned, not built yet.** This records what was agreed so the build can start from it.
+Status: **built, not yet released** (see the changelog, Unreleased). Built: lessons mode switch, generic week, teacher page, offer format v2, student multi-pick, WhatsApp chooser, usage events (off), English and Arabic, tests and docs. **Still to verify on real phones:** that WhatsApp's chooser (opened with no number) lists groups and recent chats, on iPhone and Android. This document records what was agreed and why.
 
 ## The idea
 A stateless slot picker for teachers and children. Nothing about availability is stored: the **teacher** manages their own availability simply by choosing which times to send. The app only supports the **slot picking**.
@@ -38,7 +38,7 @@ Provider page with a slot grid and *Add extra times*, offer links with expiry, t
 2. **Teacher page:** name field remembered in the browser; length toggle that regenerates the grid; pick-limit selector; no PIN, no setup step.
 3. **Offer format v2:** teacher name, lesson length and pick limit inside the link (still decodes v1 links).
 4. **Student page:** multi-select up to the limit with a counter, child's name only, send through the chooser, a hint to reply in the chat the link came from, message listing all picks and the teacher.
-5. **Usage events for the new features** (event names only, same mechanism as today): `lesson-length-30` / `lesson-length-60` and `pick-limit-1` / `-2` / `-3` when a teacher sends an offer, `teacher-name-set` the first time a name is saved, and, when a student sends their choice, `picks-1` / `picks-2` / `picks-3` (how many slots they picked) alongside the existing `booking-whatsapp` and `booking-confirmed`. Already reported: visits, offer opened / expired / invalid, provider opened, offers sent, extra times added.
+5. **(Built)** **Usage events for the new features** (event names only, same mechanism as today): `lesson-length-30` / `lesson-length-60` and `pick-limit-1` / `-2` / `-3` when a teacher sends an offer, `teacher-name-set` the first time a name is saved, and, when a student sends their choice, `picks-1` / `picks-2` / `picks-3` (how many slots they picked) alongside the existing `booking-whatsapp` and `booking-confirmed`. Already reported: visits, offer opened / expired / invalid, provider opened, offers sent, extra times added.
 6. **Tests, English and Arabic strings, docs** for teachers and families, a ready-made `examples/lessons.config.json`.
 7. Later, only if needed: slot reservation with a backend.
 

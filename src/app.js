@@ -1,5 +1,5 @@
 // Client page. Three ways in:
-//   - an Offer link (#o=...): shows only the offered times
+//   - an Offer link (#o=...): shows only the offered times (lessons mode: pick up to the teacher's limit)
 //   - the home page: "Ask for an available time" (and, if the Provider allows it, "See open times")
 //   - a first-run prompt when nothing is configured yet
 // Either way the client ends with a prefilled WhatsApp / email message and a "did it send?" step.
@@ -23,6 +23,17 @@ async function main() {
   showTelemetryNote($('telemetryNote'), t('telemetryNote'), t('learnMore'));
   track('visit');
   const lessons = isLessons(config);
+  if (lessons && !new URLSearchParams(location.hash.slice(1)).has('o')) {
+    // Lessons mode without a link: students are told to open their teacher's link, teachers get their page.
+    $('homeTitleEl').textContent = t('homeLessonsTitle');
+    $('homeHelpEl').textContent = t('homeLessonsHelp');
+    $('homeAsk').hidden = true; $('homeSee').hidden = true; $('homeSetup').hidden = true;
+    $('homeProvider').textContent = t('homeTeacher');
+    $('homeProvider').classList.add('primary');
+    $('homeProvider').classList.remove('ghost');
+    show('home');
+    return;
+  }
   if (!lessons && needsSetup(config)) {
     // Fresh copy: the home page still shows every option, with a notice and Setup highlighted.
     $('homeNotice').textContent = `${t('setupNeededTitle')}. ${t('setupNeededBody')}`;
@@ -51,16 +62,17 @@ async function main() {
   // mode 'book': the client chose a time. mode 'ask': the client is asking the Provider for times.
   const state = { mode: 'book', slot: null, channel: null, attempted: false };
 
-  const hasWa = Boolean(provider.whatsapp);
-  const hasMail = Boolean(provider.email);
+  const hasWa = lessons || Boolean(provider.whatsapp); // lessons: WhatsApp opens its chooser, no number
+  const hasMail = !lessons && Boolean(provider.email);
   $('sendWa').hidden = !hasWa;
   $('sendMail').hidden = !hasMail;
   $('tzNote').textContent = t('tz', { tz });
+  $('tzNote').hidden = lessons; // lessons use each device's own time zone
 
   function renderContact() {
     const row = $('contactRow');
     row.innerHTML = '';
-    if (hasWa) row.insertAdjacentHTML('beforeend', `<a class="btn wa" target="_blank" rel="noopener" href="${esc(whatsappLink(provider.whatsapp, ''))}">${esc(t('whatsapp'))}</a>`);
+    if (provider.whatsapp) row.insertAdjacentHTML('beforeend', `<a class="btn wa" target="_blank" rel="noopener" href="${esc(whatsappLink(provider.whatsapp, ''))}">${esc(t('whatsapp'))}</a>`);
     if (hasMail) row.insertAdjacentHTML('beforeend', `<a class="btn" href="${esc(mailtoLink(provider.email, '', ''))}">${esc(t('email'))}</a>`);
   }
   function showMessage(title, body) {
@@ -74,8 +86,8 @@ async function main() {
   const hash = new URLSearchParams(location.hash.slice(1));
   const hasLink = hash.has('o');
   const offer = hasLink ? decodeOffer(hash.get('o'), now, tz) : null;
-  if (hasLink && !offer) { track('offer-invalid'); return showMessage(t('invalidTitle'), t('invalidBody')); } // never fall back to the full schedule
-  if (offer?.expired) { track('offer-expired'); return showMessage(t('expiredTitle'), t('expiredBody')); }
+  if (hasLink && !offer) { track('offer-invalid'); return showMessage(t('invalidTitle'), t(lessons ? 'lessonsInvalidBody' : 'invalidBody')); } // never fall back to the full schedule
+  if (offer?.expired) { track('offer-expired'); return showMessage(t('expiredTitle'), t(lessons ? 'lessonsExpiredBody' : 'expiredBody')); }
   if (offer) track('offer-opened');
 
   let slots = [];
@@ -95,7 +107,22 @@ async function main() {
   const bookedSet = new Set(await loadBooked());
   if (bookedSet.size) slots = slots.filter((s) => !bookedSet.has(s));
 
-  if (offer && !slots.length) return showMessage(t('contactUs'), t('noSlots'));
+  if (offer && !slots.length) return lessons ? showMessage(t('expiredTitle'), t('lessonsExpiredBody')) : showMessage(t('contactUs'), t('noSlots'));
+
+  // --- lessons: what the teacher allowed, and the student's picks
+  const lenLabel = (n) => (n === 60 ? t('lenHour') : t('lenMinutes', { n }));
+  const teacher = offer?.teacher || '';
+  const lessonLen = offer?.length || null;
+  const maxPicks = lessons ? Math.max(1, Math.min(offer?.maxPicks || 1, slots.length || 1)) : 1;
+  const picks = new Set();
+  if (lessons) {
+    $('pickTitleEl').textContent = teacher ? t('lessonOfferTitle', { teacher }) : t('lessonOfferTitleNoName');
+    $('lessonPickInfo').textContent = lessonLen ? t('lessonPickInfo', { length: lenLabel(lessonLen), n: maxPicks }) : t('lessonPickInfoNoLen', { n: maxPicks });
+    $('lessonInfo').hidden = false;
+    $('pickBar').hidden = false;
+    $('nameLabel').textContent = t('childName');
+    $('disclaimerEl').textContent = t('lessonDisclaimer');
+  }
 
   // --- render the times (offer link, or the optional public list)
   $('days').innerHTML = groupByDate(slots).map(({ date, times }) =>
@@ -104,7 +131,7 @@ async function main() {
     '</div>').join('');
   $('days').addEventListener('click', (e) => {
     const b = e.target.closest('.slot');
-    if (b) selectSlot(b.dataset.slot);
+    if (b) (lessons ? togglePick(b.dataset.slot) : selectSlot(b.dataset.slot));
   });
 
   // --- message building
@@ -112,6 +139,13 @@ async function main() {
 
   function messageText() {
     const v = val();
+    if (state.mode === 'lesson') {
+      const hello = teacher ? t('lessonHello', { teacher }) : t('lessonHelloNoName');
+      const list = [...picks].sort().map((s) => `\u2022 ${formatSlot(s, lang)}`).join('\n');
+      let text = fillTemplate(msgTemplate(config, lang, 'lessonPick'), { hello, name: v.name, length: lessonLen ? lenLabel(lessonLen) : '', slots: list }).replace(' ()', '');
+      if (v.note) text += `\n${msgTemplate(config, lang, 'noteLabel')}: ${v.note}`;
+      return text;
+    }
     const asking = state.mode === 'ask';
     const tpl = msgTemplate(config, lang, asking ? 'ask' : 'booking');
     let text = fillTemplate(tpl, {
@@ -129,7 +163,7 @@ async function main() {
   function hrefs() {
     const text = messageText();
     return {
-      wa: hasWa ? whatsappLink(provider.whatsapp, text) : '',
+      wa: hasWa ? whatsappLink(lessons ? '' : provider.whatsapp, text) : '', // lessons: no number, WhatsApp opens its chooser
       mail: hasMail ? mailtoLink(provider.email, subject(), text) : '',
     };
   }
@@ -142,7 +176,7 @@ async function main() {
   // Draft also records whether a send was attempted, so a reload (phones often reload on return
   // from WhatsApp) lands on "Did it send?" instead of silently on the form.
   function saveDraft() {
-    safeSet(DRAFT_KEY, JSON.stringify({ mode: state.mode, slot: state.slot, ...val(), status: state.attempted ? 'attempted' : 'composed', channel: state.channel }));
+    safeSet(DRAFT_KEY, JSON.stringify({ mode: state.mode, slot: state.slot, picks: [...picks], ...val(), status: state.attempted ? 'attempted' : 'composed', channel: state.channel }));
   }
 
   // --- navigation
@@ -156,6 +190,41 @@ async function main() {
     $('selRow').hidden = false;
     $('askBack').hidden = true;
     $('noteLabel').textContent = t('note');
+    $('formError').textContent = '';
+    refreshLinks();
+    show('form');
+  }
+  // --- lessons: choose up to the teacher's limit, then continue to the form
+  function paintPicks() {
+    document.querySelectorAll('.slot').forEach((b) => {
+      const on = picks.has(b.dataset.slot);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $('pickCount').textContent = t('lessonSelectedCount', { k: picks.size, n: maxPicks });
+    $('pickContinue').disabled = picks.size === 0;
+  }
+  function togglePick(slot) {
+    $('pickMsg').textContent = '';
+    if (picks.has(slot)) picks.delete(slot);
+    else if (picks.size >= maxPicks) {
+      if (maxPicks > 1) { $('pickMsg').textContent = t('lessonLimitReached', { n: maxPicks }); return; }
+      picks.clear(); picks.add(slot); // a limit of one: the new tap replaces the old pick
+    } else picks.add(slot);
+    paintPicks();
+  }
+  function openLessonForm() {
+    state.mode = 'lesson';
+    state.slot = null;
+    $('picksList').textContent = [...picks].sort().map((s) => formatSlot(s, lang)).join('\n');
+    $('picksBox').hidden = false;
+    $('selRow').hidden = true;
+    $('askBack').hidden = true;
+    $('phoneLabel').hidden = true;
+    $('fPhone').hidden = true;
+    $('sendMail').hidden = true;
+    $('chatHint').hidden = false;
+    $('shareBtn').hidden = !navigator.share;
     $('formError').textContent = '';
     refreshLinks();
     show('form');
@@ -177,12 +246,28 @@ async function main() {
   $('pickBack').addEventListener('click', goHome);
   $('homeAsk').addEventListener('click', openAsk);
   $('homeSee').addEventListener('click', () => show('pick'));
+  $('pickContinue').addEventListener('click', () => {
+    if (!picks.size) { $('pickMsg').textContent = t('lessonNoPicks'); return; }
+    openLessonForm();
+  });
+  $('picksChange').addEventListener('click', () => show('pick'));
+  // Backup for the WhatsApp chooser: the phone's own share sheet (the student picks the chat there).
+  $('shareBtn').addEventListener('click', async () => {
+    if (!validate()) return;
+    refreshLinks();
+    state.channel = 'wa';
+    state.attempted = true;
+    track('booking-whatsapp');
+    track(`picks-${picks.size}`);
+    saveDraft();
+    try { await navigator.share({ text: messageText() }); prepareCheck(); show('check'); } catch { /* cancelled */ }
+  });
 
   // --- send: validate, save Draft before the app opens, then ask "did it send?"
   function validate() {
     const v = val();
     if (!v.name) { $('formError').textContent = t('errName'); $('fName').focus(); return false; }
-    if (!isValidPhone(v.phone, cc)) { $('formError').textContent = t('errPhone'); $('fPhone').focus(); return false; }
+    if (!lessons && !isValidPhone(v.phone, cc)) { $('formError').textContent = t('errPhone'); $('fPhone').focus(); return false; }
     $('formError').textContent = '';
     return true;
   }
@@ -190,12 +275,12 @@ async function main() {
     return (e) => {
       if (!validate()) { e.preventDefault(); return; }
       // Use the normalised phone in the message so the Provider can tap-to-call or WhatsApp it.
-      const v = val();
-      $('fPhone').value = '+' + normalizePhone(v.phone, cc);
+      if (!lessons) $('fPhone').value = '+' + normalizePhone(val().phone, cc);
       refreshLinks();
       state.channel = channel;
       state.attempted = true;
       track(`${state.mode === 'ask' ? 'ask' : 'booking'}-${channel === 'wa' ? 'whatsapp' : 'email'}`);
+      if (state.mode === 'lesson') track(`picks-${picks.size}`);
       saveDraft();
       setTimeout(() => { prepareCheck(); show('check'); }, 400);
     };
@@ -219,9 +304,11 @@ async function main() {
     track(state.mode === 'ask' ? 'ask-confirmed' : 'booking-confirmed');
     safeDel(DRAFT_KEY);
     state.attempted = false;
-    $('doneBody').textContent = state.mode === 'ask'
-      ? t('askDoneBody', { provider: providerName })
-      : t('doneBody', { provider: providerName, slot: formatSlot(state.slot, lang) });
+    $('doneBody').textContent = state.mode === 'lesson'
+      ? t('lessonDoneBody', { teacher: teacher || t('yourTeacher') })
+      : state.mode === 'ask'
+        ? t('askDoneBody', { provider: providerName })
+        : t('doneBody', { provider: providerName, slot: formatSlot(state.slot, lang) });
     show('done');
   });
   $('editBtn').addEventListener('click', () => { state.attempted = false; saveDraft(); show('form'); });
@@ -229,7 +316,11 @@ async function main() {
     const ok = await copyText(messageText());
     if (ok) { $('copyBtn').textContent = t('copied'); setTimeout(() => { $('copyBtn').textContent = t('copyMsg'); }, 1500); }
   });
-  $('againBtn').addEventListener('click', () => { $('fNote').value = ''; show(offer ? 'pick' : 'home'); });
+  $('againBtn').addEventListener('click', () => {
+    $('fNote').value = '';
+    if (lessons) { picks.clear(); paintPicks(); }
+    show(offer ? 'pick' : 'home');
+  });
 
   if (!hasWa && !hasMail) {
     $('formError').textContent = t('errNoChannel');
@@ -241,13 +332,16 @@ async function main() {
   $('homeSee').hidden = !showSee;
   $('pickBack').hidden = Boolean(offer); // an Offer link has no home to go back to
 
+  if (lessons) paintPicks();
+
   // restore an unsent Draft
   try {
     const d = JSON.parse(safeGet(DRAFT_KEY) || 'null');
-    const resumable = d && ((d.mode === 'ask' && !offer) || (d.mode !== 'ask' && slots.includes(d.slot)));
+    const lessonDraft = lessons && d && d.mode === 'lesson' && Array.isArray(d.picks) && d.picks.length > 0 && d.picks.length <= maxPicks && d.picks.every((p) => slots.includes(p));
+    const resumable = d && (lessons ? lessonDraft : ((d.mode === 'ask' && !offer) || (d.mode !== 'ask' && slots.includes(d.slot))));
     if (resumable) {
       $('fName').value = d.name || ''; $('fPhone').value = d.phone || ''; $('fNote').value = d.note || '';
-      if (d.mode === 'ask') openAsk(); else selectSlot(d.slot);
+      if (lessons) { d.picks.forEach((p) => picks.add(p)); paintPicks(); openLessonForm(); } else if (d.mode === 'ask') openAsk(); else selectSlot(d.slot);
       if (d.status === 'attempted' && (d.channel === 'wa' || d.channel === 'mail')) {
         state.attempted = true; state.channel = d.channel;
         prepareCheck(); show('check');

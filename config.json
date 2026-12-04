@@ -14,7 +14,8 @@
       "ar": "اختر مواعيد درسك وأرسلها إلى معلمك على واتساب."
     },
     "logo": "assets/logo.svg",
-    "accent": "#0f766e"
+    "accent": "#0f766e",
+    "thumbnail": "assets/thumbnail.png"
   },
   "locale": {
     "defaultLanguage": "en",
