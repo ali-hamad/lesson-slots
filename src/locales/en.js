@@ -117,7 +117,7 @@ export const en = {
     lessonLimitReached: 'You can pick up to {n}.',
     lessonNoPicks: 'Pick at least one time.',
     lessonYourPicks: 'Your choice',
-    childName: "Child's name",
+    studentName: "Student's name",
     lessonChatHint: 'WhatsApp opens: send this back in the same chat where you got the link (the teacher or the group).',
     lessonDoneBody: 'Thank you! {teacher} will confirm in WhatsApp.',
     lessonsExpiredBody: 'The times in this link are no longer available. Please ask your teacher to send a new link.',

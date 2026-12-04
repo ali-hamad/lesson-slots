@@ -17,17 +17,17 @@ When a student answers, **reply in WhatsApp** to confirm a time (or say it is ta
 ## For families: choose your lesson times
 1. Open the link your teacher sent you on WhatsApp.
 2. You see the teacher's name, how long each lesson is, and **how many times you can pick**. Tap the times that suit you. Tap again to remove one.
-3. Tap **Continue**, type **the child's name**, and tap **Send via WhatsApp**.
+3. Tap **Continue**, type **the student's name**, and tap **Send via WhatsApp**.
 4. WhatsApp opens and asks who to send it to. **Choose the same chat where you got the link** (your teacher or the group) and press Send.
 5. Come back to the page and tap **Yes, it was sent**. If it did not go through, tap **Edit & resend**.
 
 Your teacher confirms in WhatsApp.
 
 ## Good to know
-- **Two children might pick the same time.** If your teacher says it is taken, choose another time and send it again.
+- **Two students might pick the same time.** If your teacher says it is taken, choose another time and send it again.
 - **Links can expire.** If a link says it is not valid or expired, ask your teacher to send it again.
 - **Arabic and English:** use the language button at the top of the page. The message is written in the language the page shows.
-- **Nothing is saved on a server.** Only the child's name is typed, and only inside the WhatsApp message.
+- **Nothing is saved on a server.** Only the student's name is typed, and only inside the WhatsApp message.
 
 ## Troubleshooting
 | Problem | What to do |

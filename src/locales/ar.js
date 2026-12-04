@@ -117,7 +117,7 @@ export const ar = {
     lessonLimitReached: 'يمكنك اختيار حتى {n} فقط.',
     lessonNoPicks: 'اختر موعداً واحداً على الأقل.',
     lessonYourPicks: 'اختيارك',
-    childName: 'اسم الطفل',
+    studentName: 'اسم الطالب',
     lessonChatHint: 'يفتح واتساب: أرسل الرسالة في نفس المحادثة التي وصلك فيها الرابط (المعلم أو المجموعة).',
     lessonDoneBody: 'شكراً لك! سيؤكد {teacher} الموعد عبر واتساب.',
     lessonsExpiredBody: 'المواعيد في هذا الرابط لم تعد متاحة. يرجى أن تطلب من معلمك إرسال رابط جديد.',

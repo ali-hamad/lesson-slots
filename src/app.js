@@ -120,7 +120,7 @@ async function main() {
     $('lessonPickInfo').textContent = lessonLen ? t('lessonPickInfo', { length: lenLabel(lessonLen), n: maxPicks }) : t('lessonPickInfoNoLen', { n: maxPicks });
     $('lessonInfo').hidden = false;
     $('pickBar').hidden = false;
-    $('nameLabel').textContent = t('childName');
+    $('nameLabel').textContent = t('studentName');
     $('disclaimerEl').textContent = t('lessonDisclaimer');
   }
 

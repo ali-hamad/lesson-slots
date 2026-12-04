@@ -2,7 +2,7 @@
 
 This explains what the app reports, why, and how the project maintainer reads it. It is for the **maintainer**, not for Providers: Providers get no statistics screen.
 
-> **Status: OFF for now in lesson-slots.** `TELEMETRY_SITE` in `src/telemetry.js` is empty, so nothing is reported. When it is switched on it will report to this project's **own** GoatCounter site, `lesson-slots` (https://lesson-slots.goatcounter.com), separate from appointment-slots. Because this app is used with children, the guarantees matter most here: **only event names and the site address are sent. Never a name (the child's name is not sent), a phone number, a note, or the times chosen.** When on, clients see a notice at the bottom of the page, and a site can switch it off with `"telemetry": false` in `config.json`.
+> **Status: OFF for now in lesson-slots.** `TELEMETRY_SITE` in `src/telemetry.js` is empty, so nothing is reported. When it is switched on it will report to this project's **own** GoatCounter site, `lesson-slots` (https://lesson-slots.goatcounter.com), separate from appointment-slots. Because this app is used with children, the guarantees matter most here: **only event names and the site address are sent. Never a name (the student's name is not sent), a phone number, a note, or the times chosen.** When on, clients see a notice at the bottom of the page, and a site can switch it off with `"telemetry": false` in `config.json`.
 
 ## Why
 The project is a free template that people copy. GitHub counts forks, but not sites made with **Use this template**, and nothing tells the maintainer whether any of them are really used. These counts answer three questions:

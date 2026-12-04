@@ -4,17 +4,27 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-04
+
+First release of the lessons mode. Checked by the maintainer on a phone: WhatsApp's chooser, opened with no number, **lists WhatsApp groups**, so a teacher can send to a group and students can reply to it.
 
 ### Added
 - **Lessons mode** (`"mode": "lessons"`, now the shipped `config.json`): teachers and students, over WhatsApp only.
 - **Teacher page:** remembered name, lesson length (30 minutes or 1 hour), a per-offer pick limit (1, 2 or 3), a generic week (every day, 08:00 to 17:00), nothing ticked to start; no PIN, no setup, no recipient field; sends through WhatsApp's own chooser (no number), with the native Share button as a backup.
-- **Student page:** pick up to the teacher's limit (a limit of 1 replaces the earlier pick), child's name only, message listing every pick and the teacher, reminder to reply in the chat where the link arrived, resume after a reload.
+- **Student page:** pick up to the teacher's limit (a limit of 1 replaces the earlier pick), student's name only, message listing every pick and the teacher, reminder to reply in the chat where the link arrived, resume after a reload.
 - **Offer format v2:** teacher name (base64url, cleaned), lesson length and pick limit inside the link; clinic offers stay v1.
 - `timeZone: "auto"` (each device's own time zone), usage events for the lessons features (reported only if telemetry is switched on), tests that keep English and Arabic text in sync, and a guide for teachers and families (`docs/lessons-guide.md`).
 
 ### Changed
 - The clinic template config moved to `examples/clinic-template.config.json`; clinic mode still works unchanged.
+- The form says **Student's name** (English) and اسم الطالب (Arabic).
+
+### Known limitations
+- The chooser check was done on one phone; other phone models and WhatsApp versions are untested. The native Share button is there as a backup.
+- Two students can pick the same time: there is no server to prevent it. In a group the teacher sees both replies and answers.
+- A student must send the choice to the right chat; the page reminds them and the message names the teacher.
+- Link expiry is checked in the browser, so it is not a security boundary.
+- Usage counts are off; the events for the lessons features are in the code for when they are switched on.
 
 ## [0.1.0] - 2026-12-04
 

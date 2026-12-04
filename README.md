@@ -1,6 +1,6 @@
 # lesson-slots
 
-A free slot picker for **teachers and children**, over WhatsApp. A teacher taps a few times from a generic week, sends them to a student or a group, and the student picks up to the number the teacher allowed and sends the choice back. No accounts, no stored availability, no phone numbers: it runs on GitHub Pages.
+A free slot picker for **teachers and students**, over WhatsApp. A teacher taps a few times from a generic week, sends them to a student or a group, and the student picks up to the number the teacher allowed and sends the choice back. No accounts, no stored availability, no phone numbers: it runs on GitHub Pages.
 
 **Use it now:** https://ali-hamad.github.io/lesson-slots/ (teachers open the page, students open the link their teacher sends).
 
@@ -15,7 +15,7 @@ A free slot picker for **teachers and children**, over WhatsApp. A teacher taps 
 
 **The student** (opens the link):
 1. Sees the teacher's name and only the offered times.
-2. Picks up to the allowed number and types the **child's name**.
+2. Picks up to the allowed number and types the **student's name**.
 3. Taps **Send via WhatsApp** and sends it back in the same chat the link came from (the teacher or the group).
 4. The teacher confirms by replying in WhatsApp.
 
@@ -24,7 +24,7 @@ A free slot picker for **teachers and children**, over WhatsApp. A teacher taps 
     <td align="center"><img src="docs/images/lessons-1-teacher-pick.jpg" width="200" alt="Teacher: name, lesson length, pick limit and the week"><br><sub>Teacher picks times</sub></td>
     <td align="center"><img src="docs/images/lessons-2-teacher-send.jpg" width="200" alt="Teacher: message and Send via WhatsApp"><br><sub>Send on WhatsApp</sub></td>
     <td align="center"><img src="docs/images/lessons-3-student-pick.jpg" width="200" alt="Student: pick up to the limit"><br><sub>Student picks</sub></td>
-    <td align="center"><img src="docs/images/lessons-4-student-form.jpg" width="200" alt="Student: child's name and send"><br><sub>Student sends back</sub></td>
+    <td align="center"><img src="docs/images/lessons-4-student-form.jpg" width="200" alt="Student: student's name and send"><br><sub>Student sends back</sub></td>
   </tr>
 </table>
 
@@ -33,7 +33,7 @@ Step-by-step help for teachers and families: [docs/lessons-guide.md](docs/lesson
 ## Privacy
 - **Nothing is stored on a server.** The offer lives inside the link; the teacher's name is remembered only in their own browser.
 - **No phone numbers anywhere** (not in the code, the config or the links). WhatsApp already shows the sender's number to the teacher.
-- Families type only the **child's name**, inside the WhatsApp message.
+- Families type only the **student's name**, inside the WhatsApp message.
 - Anonymous usage counts are **off** (see [docs/telemetry.md](docs/telemetry.md)).
 
 ## Make your own copy (optional)
@@ -71,6 +71,10 @@ npm run serve       # http://localhost:8000 (ES modules need http, not file://)
 npm run build       # copies the site to dist/ and injects link-preview tags
 ```
 Plain ES modules and no dependencies. The lessons code lives in `src/offer.js` (offer format v2), `src/slots.js` (`lessonsSchedule`), `src/provider.js` (teacher page) and `src/app.js` (student page). The design and decisions are in [docs/PLAN.md](docs/PLAN.md).
+
+## Versions
+
+Current version: **0.2.0**. See [CHANGELOG.md](CHANGELOG.md) and the [Releases](https://github.com/ali-hamad/lesson-slots/releases) page.
 
 ## Contributing
 Only the owner can push to this repository; everyone else contributes by pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
