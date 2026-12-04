@@ -27,7 +27,7 @@ A stateless slot picker for teachers and students. Nothing about availability is
 - Lesson length (30 minutes or 1 hour) is chosen **per offer**.
 - Families type the **student's name only**.
 - No PIN: nothing in the config is secret. No central teacher list or availability.
-- **Telemetry is off for now.** When switched on it reports **event names only** to this project's **own** GoatCounter site (`lesson-slots`), so the maintainer can see how much the app and its features are used. It never sends names (including the student's), phone numbers, notes or the chosen times; the pages show a notice and a site can opt out. See `docs/telemetry.md`.
+- **Telemetry is on, for event names only**, reporting to this project's **own** GoatCounter site (`lesson-slots`), so the maintainer can see how much the app and its features are used. It never sends names (including the student's), phone numbers, notes or the chosen times; the pages show a notice and a site can opt out. See `docs/telemetry.md`.
 - Out of scope for now: preventing two students from picking the same slot (needs a backend; in a group the teacher resolves it by replying), a Cloudflare admin mode for lessons.
 
 ## What already exists (inherited from appointment-slots 1.0.1)

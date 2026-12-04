@@ -1,7 +1,7 @@
 // Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
 import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch, requirePin, isTemplate, showNotice, isLessons, timeZoneOf } from './common.js';
 import { hasPin, verifyPin, DEFAULT_PIN } from './pin.js';
-import { initTelemetry, track } from './telemetry.js';
+import { initTelemetry, track, showTelemetryNote } from './telemetry.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays, lessonsSchedule } from './slots.js';
 import { encodeOffer, cleanName } from './offer.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
@@ -31,6 +31,7 @@ async function main() {
     else if (usingDefaultPin) showNotice(t('pinDefaultNudge'), t('openSetup'));
   }
   initTelemetry(config);
+  showTelemetryNote($('telemetryNote'), t('telemetryNote'), t('learnMore'));
   track('provider-opened');
   const tz = timeZoneOf(config);
   const cc = config.locale?.defaultCountryCode || '';

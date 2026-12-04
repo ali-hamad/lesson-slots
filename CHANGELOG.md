@@ -7,6 +7,7 @@ Copies made with *Use this template* are independent of this repository: read th
 ## [Unreleased]
 
 ### Changed
+- **Anonymous usage counts are on**, reporting event names only to this project's own GoatCounter site `lesson-slots` (never names, phone numbers, notes or chosen times). A notice is shown on the home, teacher and setup pages, and `"telemetry": false` opts out.
 - The teacher's grid now covers the **next 8 days**, so every weekday, **Friday included**, is always offered. With 7 days, late on a Friday the window ended the day before the next Friday and Friday disappeared.
 - A teacher can let a student pick **up to 5** times (the pick limit now offers 1 to 5).
 

@@ -93,3 +93,10 @@ test('extra times and expiry choices are counted per provider', () => {
   assert.equal(r.events['expiry-24h'], 3);
   assert.equal(parsePath('p/a.github.io~c/expiry-168h').event, 'expiry-168h');
 });
+
+test('this project reports to its own GoatCounter site, not the clinic app\'s', async () => {
+  const { TELEMETRY_SITE, TELEMETRY_INFO_URL } = await import('../src/telemetry.js');
+  assert.equal(TELEMETRY_SITE, 'lesson-slots');
+  assert.notEqual(TELEMETRY_SITE, 'appointment-slots');
+  assert.match(TELEMETRY_INFO_URL, /ali-hamad\/lesson-slots\//);
+});

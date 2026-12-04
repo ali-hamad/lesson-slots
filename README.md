@@ -36,7 +36,7 @@ Step-by-step help for teachers and families: [docs/lessons-guide.md](docs/lesson
 - **Nothing is stored on a server.** The offer lives inside the link; the teacher's name is remembered only in their own browser.
 - **No phone numbers anywhere** (not in the code, the config or the links). WhatsApp already shows the sender's number to the teacher.
 - Families type only the **student's name**, inside the WhatsApp message.
-- Anonymous usage counts are **off** (see [docs/telemetry.md](docs/telemetry.md)).
+- Anonymous usage counts are **on**: event names only, never names or phone numbers, with a notice on the pages and an opt-out (see [docs/telemetry.md](docs/telemetry.md)).
 
 ## Make your own copy (optional)
 The site above is enough for any teacher, because nothing is configured per teacher. A copy is only for your own branding, language or hours:

@@ -27,6 +27,7 @@ Your teacher confirms in WhatsApp.
 - **Two students might pick the same time.** If your teacher says it is taken, choose another time and send it again.
 - **Links can expire.** If a link says it is not valid or expired, ask your teacher to send it again.
 - **Arabic and English:** use the language button at the top of the page. The message is written in the language the page shows.
+- **Anonymous usage counts** (only event names, never names, phone numbers or times) help the project see whether the app is used. There is a note at the bottom of the pages.
 - **Nothing is saved on a server.** Only the student's name is typed, and only inside the WhatsApp message.
 
 ## Troubleshooting
