@@ -76,7 +76,7 @@ test('explicit expiry wins when earlier than the last slot', () => {
 
 test('decodeOffer rejects garbage safely', () => {
   const now = new Date('2026-11-30T06:00:00Z');
-  for (const bad of ['', 'x', 'v2.20261130-540', 'v1', 'v1.zzzz', 'v1.20261130-9999', 'v1.e!!.20261130-540', null, undefined, 'v1.' + 'a'.repeat(5000)]) {
+  for (const bad of ['', 'x', 'v3.20261130-540', 'v1', 'v1.zzzz', 'v1.20261130-9999', 'v1.e!!.20261130-540', null, undefined, 'v1.' + 'a'.repeat(5000)]) {
     assert.equal(decodeOffer(bad, now, 'UTC'), null, String(bad).slice(0, 20));
   }
 });

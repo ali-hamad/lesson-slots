@@ -57,9 +57,10 @@ export function formatTime(time, lang) {
 
 /**
  * One line per day. Regular runs of 4+ times collapse to "10:10 AM - 2:50 PM (every 10 min)".
- * `every(n)` supplies the localised "every n min" text.
+ * `every(n)` supplies the localised "every n min" text. With `collapse: false` every time is listed on its own
+ * (lesson offers: a run of start times must not read like one long lesson).
  */
-export function formatSlotList(slots, lang, every = (n) => `every ${n} min`) {
+export function formatSlotList(slots, lang, every = (n) => `every ${n} min`, { collapse = true } = {}) {
   return groupByDate(slots).map(({ date, times }) => {
     const mins = times.map((tm) => Number(tm.slice(0, 2)) * 60 + Number(tm.slice(3)));
     const parts = [];
@@ -67,7 +68,7 @@ export function formatSlotList(slots, lang, every = (n) => `every ${n} min`) {
       const step = mins[i + 1] - mins[i];
       let j = i + 1;
       while (step > 0 && j + 1 < times.length && mins[j + 1] - mins[j] === step) j++;
-      if (step > 0 && j - i + 1 >= 4) {
+      if (collapse && step > 0 && j - i + 1 >= 4) {
         parts.push(`${formatTime(times[i], lang)} - ${formatTime(times[j], lang)} (${every(step)})`);
         i = j + 1;
       } else { parts.push(formatTime(times[i], lang)); i++; }
