@@ -4,7 +4,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-04
 
 ### Added
 - Teachers can add an optional **lesson title** (up to 50 characters) and **description** (up to 200 characters, 4 lines) to an offer. They appear in the WhatsApp message and at the top of the student page. Old links keep working.
