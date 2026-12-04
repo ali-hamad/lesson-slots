@@ -7,8 +7,8 @@
 // at the top level of its config.json.
 
 /** The maintainer's GoatCounter site code (the part before .goatcounter.com). Empty = telemetry is off. */
-export const TELEMETRY_SITE = ''; // OFF in lesson-slots: used with children. Put a GoatCounter code here to opt in.
-export const TELEMETRY_INFO_URL = 'https://github.com/ali-hamad/appointment-slots/blob/main/docs/telemetry.md';
+export const TELEMETRY_SITE = 'appointment-slots'; // the maintainer's GoatCounter site; a lesson-slots site shows up there as its own id
+export const TELEMETRY_INFO_URL = 'https://github.com/ali-hamad/lesson-slots/blob/main/docs/telemetry.md';
 
 const CODE_RE = /^[a-z0-9][a-z0-9-]{0,40}$/i;
 let enabled = false;

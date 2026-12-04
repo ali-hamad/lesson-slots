@@ -6,7 +6,7 @@ Copies made with *Use this template* are independent of this repository: read th
 
 ## [0.1.0] - 2026-12-04
 
-Started lesson-slots from appointment-slots 1.0.1 (full history kept; the `upstream` remote points to appointment-slots). Telemetry is off. The lessons mode is planned in `docs/PLAN.md`; the entries below are the inherited history.
+Started lesson-slots from appointment-slots 1.0.1 (full history kept; the `upstream` remote points to appointment-slots). Anonymous usage counts (event names only) report to the maintainer's GoatCounter site. The lessons mode is planned in `docs/PLAN.md`; the entries below are the inherited history.
 
 ## [1.0.1] - 2026-11-28
 

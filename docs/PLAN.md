@@ -27,7 +27,7 @@ A stateless slot picker for teachers and children. Nothing about availability is
 - Lesson length (30 minutes or 1 hour) is chosen **per offer**.
 - Families type the **child's name only**.
 - No PIN: nothing in the config is secret. No central teacher list or availability.
-- **Telemetry is off** (children are involved).
+- **Telemetry is on, for event names only** (the maintainer wants to see how much the app and its features are used). It never sends names (including the child's), phone numbers, notes or the chosen times; the pages show a notice and a site can opt out. See `docs/telemetry.md`.
 - Out of scope for now: preventing two students from picking the same slot (needs a backend; in a group the teacher resolves it by replying), a Cloudflare admin mode for lessons.
 
 ## What already exists (inherited from appointment-slots 1.0.1)
@@ -38,8 +38,9 @@ Provider page with a slot grid and *Add extra times*, offer links with expiry, t
 2. **Teacher page:** name field remembered in the browser; length toggle that regenerates the grid; pick-limit selector; no PIN, no setup step.
 3. **Offer format v2:** teacher name, lesson length and pick limit inside the link (still decodes v1 links).
 4. **Student page:** multi-select up to the limit with a counter, child's name only, send through the chooser, a hint to reply in the chat the link came from, message listing all picks and the teacher.
-5. **Tests, English and Arabic strings, docs** for teachers and families, a ready-made `examples/lessons.config.json`.
-6. Later, only if needed: slot reservation with a backend.
+5. **Usage events for the new features** (event names only, same mechanism as today): `lesson-length-30` / `lesson-length-60` and `pick-limit-1` / `-2` / `-3` when a teacher sends an offer, `teacher-name-set` the first time a name is saved, and, when a student sends their choice, `picks-1` / `picks-2` / `picks-3` (how many slots they picked) alongside the existing `booking-whatsapp` and `booking-confirmed`. Already reported: visits, offer opened / expired / invalid, provider opened, offers sent, extra times added.
+6. **Tests, English and Arabic strings, docs** for teachers and families, a ready-made `examples/lessons.config.json`.
+7. Later, only if needed: slot reservation with a backend.
 
 ## Risks and things to verify first
 - **Verify on a real phone** that WhatsApp's chooser (opened with no number) lists groups and recent chats, on iPhone and on Android. The whole design relies on it.
