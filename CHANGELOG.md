@@ -4,10 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
-## [Unreleased]
+## [0.3.1] - 2026-12-04
 
 ### Changed
-- The demo page (English and Arabic) now explains the lesson title and description, and its sample student link shows them.
+- The demo page (English and Arabic) now explains the lesson title and description, its sample student link shows them, and the teacher screenshots show the new fields.
 
 ## [0.3.0] - 2026-12-04
 
