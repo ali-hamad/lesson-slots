@@ -2,7 +2,7 @@
 
 This explains what the app reports, why, and how the project maintainer reads it. It is for the **maintainer**, not for Providers: Providers get no statistics screen.
 
-> **Status: ON in lesson-slots, for event names only.** `TELEMETRY_SITE` in `src/telemetry.js` is set to the maintainer's GoatCounter site, so a site made from this code reports there unless it opts out. Because this app is used with children, the guarantees matter most here: **only event names and the site address are sent. Never a name (the child's name is not sent), a phone number, a note, or the times chosen.** Clients see a notice at the bottom of the page, and a site can switch it off with `"telemetry": false` in `config.json`.
+> **Status: OFF for now in lesson-slots.** `TELEMETRY_SITE` in `src/telemetry.js` is empty, so nothing is reported. When it is switched on it will report to this project's **own** GoatCounter site, `lesson-slots` (https://lesson-slots.goatcounter.com), separate from appointment-slots. Because this app is used with children, the guarantees matter most here: **only event names and the site address are sent. Never a name (the child's name is not sent), a phone number, a note, or the times chosen.** When on, clients see a notice at the bottom of the page, and a site can switch it off with `"telemetry": false` in `config.json`.
 
 ## Why
 The project is a free template that people copy. GitHub counts forks, but not sites made with **Use this template**, and nothing tells the maintainer whether any of them are really used. These counts answer three questions:
@@ -38,7 +38,7 @@ Clients are counted as **anonymous visitors**, not as people. GoatCounter groups
 - Anyone who copies the code can also remove it. Depending on where a Provider works, they may want to mention it in their privacy notice.
 
 ## Setting it up (maintainer) and changing the destination
-It reports only when `TELEMETRY_SITE` holds a valid GoatCounter site code. In lesson-slots it is set to `appointment-slots` (the maintainer's existing GoatCounter site; this project appears there under its own site id). If you copy the repo and want your own counts, put your own code there; to send nothing, set it to `''` or add `"telemetry": false` to your `config.json`.
+It reports only when `TELEMETRY_SITE` holds a valid GoatCounter site code. In lesson-slots it is empty (off for now); the planned value is `lesson-slots`, this project's own GoatCounter site. To read its numbers later, run the report with `GOATCOUNTER_SITE=lesson-slots` and a token created in that site's settings. If you copy the repo and want your own counts, put your own code there; to send nothing, set it to `''` or add `"telemetry": false` to your `config.json`.
 
 1. Create a free account at goatcounter.com and a site; note its code (the part before `.goatcounter.com`).
 2. Put that code in `TELEMETRY_SITE` in `src/telemetry.js` and deploy. Sites that copy the repo after this report to your site unless they opt out.
