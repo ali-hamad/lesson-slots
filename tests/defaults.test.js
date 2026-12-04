@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { generateSlots, DAY_KEYS } from '../src/slots.js';
 import { verifyPin, hasPin, DEFAULT_PIN } from '../src/pin.js';
 
-const config = JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
+const config = JSON.parse(readFileSync(new URL('../examples/clinic-template.config.json', import.meta.url), 'utf8'));
 
 test('default week is Saturday to Thursday, 9:00 to 17:30 in half-hour slots', () => {
   const week = config.schedule.week;

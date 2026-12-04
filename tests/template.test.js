@@ -5,9 +5,10 @@ import { needsSetup, isTemplate } from '../src/common.js';
 import { verifyPin } from '../src/pin.js';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+const CLINIC = 'examples/clinic-template.config.json'; // the inherited clinic template (config.json is the lessons config here)
 
-test('the shipped config.json is the sample template, flagged and with a note to run setup', () => {
-  const config = read('config.json');
+test('the clinic template config is the sample template, flagged and with a note to run setup', () => {
+  const config = read(CLINIC);
   assert.equal(isTemplate(config), true); // pages show the "this is a template" banner
   assert.match(config._note, /template/i);
   assert.match(config._note, /setup/i);
@@ -18,7 +19,7 @@ test('the shipped config.json is the sample template, flagged and with a note to
 });
 
 test('the sample template only uses obviously fictional contact details', () => {
-  const { provider } = read('config.json');
+  const { provider } = read(CLINIC);
   assert.equal(provider.whatsapp, '+1 555 010 0000'); // reserved fictional number
   assert.equal(provider.email, 'clinic@example.com');
 });

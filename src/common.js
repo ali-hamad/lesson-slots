@@ -81,6 +81,21 @@ export async function requirePin(config, t) {
   });
 }
 
+/** Lessons mode (teachers and students): no provider contact, no PIN, no setup, a generic week. */
+export const isLessons = (config) => config?.mode === 'lessons';
+
+const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+/**
+ * The time zone every Slot is read in. 'auto' (or no value in lessons mode) means this device's own time
+ * zone; anything Intl cannot use falls back to UTC instead of crashing the page.
+ */
+export function timeZoneOf(config) {
+  const tz = config?.locale?.timeZone;
+  const wanted = tz && tz !== 'auto' ? tz : (tz === 'auto' || isLessons(config) ? deviceTimeZone() : 'UTC');
+  try { new Intl.DateTimeFormat('en', { timeZone: wanted }); return wanted; } catch { return 'UTC'; }
+}
+
 /** True while the site still runs the shipped sample data. Setup's output never carries this flag. */
 export const isTemplate = (config) => config?.template === true;
 

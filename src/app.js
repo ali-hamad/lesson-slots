@@ -3,7 +3,7 @@
 //   - the home page: "Ask for an available time" (and, if the Provider allows it, "See open times")
 //   - a first-run prompt when nothing is configured yet
 // Either way the client ends with a prefilled WhatsApp / email message and a "did it send?" step.
-import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, loadBooked, isTemplate, showTemplateBanner } from './common.js';
+import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, loadBooked, isTemplate, showTemplateBanner, isLessons, timeZoneOf } from './common.js';
 import { generateSlots, groupByDate } from './slots.js';
 import { decodeOffer } from './offer.js';
 import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
@@ -22,7 +22,8 @@ async function main() {
   initTelemetry(config);
   showTelemetryNote($('telemetryNote'), t('telemetryNote'), t('learnMore'));
   track('visit');
-  if (needsSetup(config)) {
+  const lessons = isLessons(config);
+  if (!lessons && needsSetup(config)) {
     // Fresh copy: the home page still shows every option, with a notice and Setup highlighted.
     $('homeNotice').textContent = `${t('setupNeededTitle')}. ${t('setupNeededBody')}`;
     $('homeNotice').hidden = false;
@@ -35,7 +36,7 @@ async function main() {
     return;
   }
   $('homeSetup').hidden = true; // once configured, Setup is reached only from the provider page (PIN-protected)
-  if (isTemplate(config)) {
+  if (!lessons && isTemplate(config)) {
     // The shipped sample data: say so on every page and offer the way in, until Setup has been run.
     showTemplateBanner(config, t);
     $('homeSetup').hidden = false;
@@ -43,7 +44,7 @@ async function main() {
     $('homeSetup').classList.remove('ghost');
     $('homeSetup').textContent = t('startSetup');
   }
-  const tz = config.locale?.timeZone || 'UTC';
+  const tz = timeZoneOf(config);
   const cc = config.locale?.defaultCountryCode || '';
   const provider = config.provider || {};
   const now = new Date();

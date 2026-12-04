@@ -1,5 +1,5 @@
 // Setup form: edits a copy of config.json in the browser and lets the Provider save it to the repo.
-import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch, requirePin, isTemplate } from './common.js';
+import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch, requirePin, isTemplate, isLessons } from './common.js';
 import { DAY_KEYS, generateSlots } from './slots.js';
 import { initTelemetry, track, showTelemetryNote } from './telemetry.js';
 import { hashPin, verifyPin, hasPin, isValidPin, DEFAULT_PIN } from './pin.js';
@@ -37,6 +37,7 @@ async function main() {
   if (!(await ensureFresh())) return;
   const config = await loadConfig();
   const { t } = initShell(config);
+  if (isLessons(config)) { location.replace('./'); return; } // lessons mode has nothing to set up
   const template = isTemplate(config); // sample data: start from blank personal fields
   const fresh = needsSetup(config) || template;
   await requirePin(config, t); // Setup always asks for the PIN, even the default 1234 and even on a new copy

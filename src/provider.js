@@ -1,5 +1,5 @@
 // Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
-import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch, requirePin, isTemplate, showNotice } from './common.js';
+import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch, requirePin, isTemplate, showNotice, isLessons, timeZoneOf } from './common.js';
 import { hasPin, verifyPin, DEFAULT_PIN } from './pin.js';
 import { initTelemetry, track } from './telemetry.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays } from './slots.js';
@@ -16,17 +16,20 @@ const ATTEMPT_KEY = 'prov:attempt';
 async function main() {
   if (!(await ensureFresh())) return;
   const config = await loadConfig();
-  if (needsSetup(config)) { location.replace('setup.html'); return; }
+  const lessons = isLessons(config);
+  if (!lessons && needsSetup(config)) { location.replace('setup.html'); return; }
   const { lang, t, providerName } = initShell(config);
-  await requirePin(config, t);
-  // One notice, whatever applies: sample data and/or the default PIN, until Setup has changed them.
-  const usingDefaultPin = hasPin(config.provider?.pin) && await verifyPin(DEFAULT_PIN, config.provider.pin);
-  if (isTemplate(config) && usingDefaultPin) showNotice(t('templatePinBanner'), t('openSetup'));
-  else if (isTemplate(config)) showNotice(t('templateBanner'), t('startSetup'));
-  else if (usingDefaultPin) showNotice(t('pinDefaultNudge'), t('openSetup'));
+  if (!lessons) {
+    await requirePin(config, t);
+    // One notice, whatever applies: sample data and/or the default PIN, until Setup has changed them.
+    const usingDefaultPin = hasPin(config.provider?.pin) && await verifyPin(DEFAULT_PIN, config.provider.pin);
+    if (isTemplate(config) && usingDefaultPin) showNotice(t('templatePinBanner'), t('openSetup'));
+    else if (isTemplate(config)) showNotice(t('templateBanner'), t('startSetup'));
+    else if (usingDefaultPin) showNotice(t('pinDefaultNudge'), t('openSetup'));
+  }
   initTelemetry(config);
   track('provider-opened');
-  const tz = config.locale?.timeZone || 'UTC';
+  const tz = timeZoneOf(config);
   const cc = config.locale?.defaultCountryCode || '';
   const now = new Date();
   $('tzNote').textContent = t('tz', { tz });

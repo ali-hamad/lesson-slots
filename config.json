@@ -1,31 +1,17 @@
 {
-  "_note": "THIS IS A TEMPLATE with sample data (Dr. Sample / Sample Clinic). Open setup.html on your site (or tap Start setup), fill in your own details, then replace this file with the config.json it gives you. See docs/user-guide.md.",
-  "template": true,
-  "provider": {
-    "name": {
-      "en": "Dr. Sample",
-      "ar": "د. سامبل"
-    },
-    "whatsapp": "+1 555 010 0000",
-    "email": "clinic@example.com",
-    "pin": {
-      "salt": "u2ReDIoLhRv57NqfCKejmg==",
-      "hash": "VXjHa2uJApx+i8A8je6rCgsSennlETMtz01NKxvLiXY=",
-      "iter": 100000
-    }
-  },
+  "mode": "lessons",
   "brand": {
     "title": {
-      "en": "Sample Clinic",
-      "ar": "عيادة سامبل"
+      "en": "Lesson times",
+      "ar": "مواعيد الدروس"
     },
     "tagline": {
-      "en": "Book your appointment in a minute",
-      "ar": "احجز موعدك في دقيقة"
+      "en": "Pick a time for your lesson",
+      "ar": "اختر وقتاً لدرسك"
     },
     "description": {
-      "en": "Pick a time that suits you and send your request on WhatsApp.",
-      "ar": "اختر الوقت المناسب وأرسل طلبك عبر واتساب."
+      "en": "Choose your lesson times and send them back to your teacher on WhatsApp.",
+      "ar": "اختر مواعيد درسك وأرسلها إلى معلمك على واتساب."
     },
     "logo": "assets/logo.svg",
     "accent": "#0f766e"
@@ -36,54 +22,25 @@
       "en",
       "ar"
     ],
-    "timeZone": "UTC",
-    "defaultCountryCode": "1"
+    "timeZone": "auto"
   },
-  "schedule": {
-    "slotMinutes": 30,
-    "daysAhead": 7,
-    "minNoticeMinutes": 120,
-    "daysOff": [],
-    "week": {
-      "sun": [
-        [
-          "09:00",
-          "18:00"
-        ]
-      ],
-      "mon": [
-        [
-          "09:00",
-          "18:00"
-        ]
-      ],
-      "tue": [
-        [
-          "09:00",
-          "18:00"
-        ]
-      ],
-      "wed": [
-        [
-          "09:00",
-          "18:00"
-        ]
-      ],
-      "thu": [
-        [
-          "09:00",
-          "18:00"
-        ]
-      ],
-      "sat": [
-        [
-          "09:00",
-          "18:00"
-        ]
-      ],
-      "fri": []
-    }
+  "lessons": {
+    "hours": [
+      "08:00",
+      "17:00"
+    ],
+    "lengths": [
+      30,
+      60
+    ],
+    "defaultLength": 60,
+    "maxPicks": [
+      1,
+      2,
+      3
+    ],
+    "defaultMaxPicks": 2,
+    "daysAhead": 7
   },
-  "publicPage": false,
   "messages": {}
 }
