@@ -121,6 +121,13 @@ async function main() {
     $('pickTitleEl').textContent = teacher ? t('lessonOfferTitle', { teacher }) : t('lessonOfferTitleNoName');
     $('lessonPickInfo').textContent = lessonLen ? t('lessonPickInfo', { length: lengthLabel(lessonLen, t), n: maxPicks }) : t('lessonPickInfoNoLen', { n: maxPicks });
     $('lessonInfo').hidden = false;
+    if (offer?.title || offer?.description) { // set with textContent: it is the teacher's own text
+      $('lessonAboutTitle').hidden = !offer.title;
+      $('lessonAboutTitle').firstChild.textContent = offer.title || '';
+      $('lessonAboutText').textContent = offer.description || '';
+      $('lessonAboutText').hidden = !offer.description;
+      $('lessonAbout').hidden = false;
+    }
     $('pickBar').hidden = false;
     $('nameLabel').textContent = t('studentName');
     $('disclaimerEl').textContent = t('lessonDisclaimer');

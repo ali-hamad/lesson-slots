@@ -82,3 +82,4 @@ body.locked .wrap > :not(header.brand):not(#lockCard) { display: none !important
 .shots img { width: 230px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; }
 .shots figcaption { color: var(--muted); font-size: .85rem; margin-top: 6px; }
 [hidden] { display: none !important; }
+.about { white-space: pre-line; overflow-wrap: anywhere; }

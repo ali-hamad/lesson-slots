@@ -89,3 +89,6 @@ The teacher's grid: every day of the next 8 days (Friday included), 08:00 to 17:
 
 **Teacher's time zone**:
 The zone the Offer's wall-clock times are written in, carried in the link. A student whose phone is on a different clock sees a note and a warning.
+
+**Lesson title / description**:
+Optional text a teacher adds to one Offer (a short title and a few lines of description). Shown in the WhatsApp message and at the top of the student page; not remembered between Offers.

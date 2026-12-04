@@ -4,7 +4,7 @@ No coding and no account are needed. Everything works on a phone.
 
 ## For teachers: send your lesson times
 1. Open **https://ali-hamad.github.io/lesson-slots/** and tap **I am a teacher: send lesson times**. Bookmark that page or add it to your phone's home screen (browser menu, *Add to Home Screen*).
-2. Type **your name** (students see it). The phone remembers it next time.
+2. Type **your name** (students see it). The phone remembers it next time. Optional: add a **lesson title** (for example *Math, chapter 3*) and a **description** (for example *Please bring your notebook*). Students see both in the message and on the page; they are not remembered for the next offer.
 3. Choose the **lesson length**: 30 minutes or 1 hour.
 4. Choose **how many times a student can pick** (1 to 5).
 5. Tap the **times you can teach**. The grid shows the next 8 days, every day of the week including Friday, 8:00 AM to 5:00 PM. Tap a time again to remove it. Need a time that is not in the grid (for example 8:15)? Open **Add extra times**.

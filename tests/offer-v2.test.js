@@ -109,3 +109,24 @@ test('"is it still in the future?" is judged in the offer\'s own zone, not the v
   const noZone = decodeOffer(encodeOffer(slot, { teacher: 'T' }), now, 'Pacific/Auckland'); // no zone: the viewer's, as before
   assert.equal(noZone.expired, true);
 });
+
+test('lesson title and description round trip, including Arabic and line breaks', async () => {
+  const { cleanText } = await import('../src/offer.js');
+  const now = new Date('2030-01-01T00:00:00Z');
+  const slots = ['2030-01-02T10:00'];
+  const link = encodeOffer(slots, { teacher: 'Sara', length: 60, maxPicks: 2, title: 'الرياضيات', description: 'أحضر دفترك\nand a pen' });
+  const o = decodeOffer(link, now, 'UTC');
+  assert.equal(o.title, 'الرياضيات');
+  assert.equal(o.description, 'أحضر دفترك\nand a pen');
+  assert.ok(link.startsWith('v2.'));
+  // both are optional
+  const bare = decodeOffer(encodeOffer(slots, { teacher: 'Sara' }), now, 'UTC');
+  assert.equal(bare.title, null);
+  assert.equal(bare.description, null);
+  // cleaned and capped
+  assert.equal(cleanText('  a‮  b​ ', 50), 'a b');
+  assert.equal(cleanText('x'.repeat(80), 50).length, 50);
+  assert.equal(cleanText('1\n\n\n2\n3\n4\n5\n6', 200, { multiline: true }), '1\n2\n3\n4');
+  // v1 links do not accept them
+  assert.equal(decodeOffer('v1.tQQ.20300102-600', now, 'UTC'), null);
+});

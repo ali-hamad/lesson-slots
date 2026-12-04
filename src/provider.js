@@ -3,7 +3,7 @@ import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet,
 import { hasPin, verifyPin, DEFAULT_PIN } from './pin.js';
 import { initTelemetry, track, showTelemetryNote } from './telemetry.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays, lessonsSchedule } from './slots.js';
-import { encodeOffer, cleanName } from './offer.js';
+import { encodeOffer, cleanName, cleanText, MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH } from './offer.js';
 import { lengthLabel, buildOfferText } from './lessons.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
 import { whatsappLink, mailtoLink, looksLikeEmail, isValidPhone, normalizePhone } from './links.js';
@@ -49,6 +49,8 @@ async function main() {
   const lessonLength = () => (lessons ? Number($('lessonLen').value) || lengths[0] : 0);
   const pickLimit = () => (lessons ? Number($('pickLimit').value) || limits[0] : 0);
   const teacherName = () => cleanName($('tName')?.value);
+  const lessonTitle = () => (lessons ? cleanText($('tTitle')?.value, MAX_TITLE_LENGTH) : '');
+  const lessonDescription = () => (lessons ? cleanText($('tDesc')?.value, MAX_DESCRIPTION_LENGTH, { multiline: true }) : '');
   const lenLabel = (n) => lengthLabel(n, t);
   if (lessons) {
     $('lessonBox').hidden = false;
@@ -58,6 +60,8 @@ async function main() {
     $('sendMail').hidden = true;
     $('navSetup').hidden = true;
     $('tName').placeholder = t('teacherNamePlaceholder');
+    $('tTitle').placeholder = t('lessonTitlePlaceholder');
+    $('tDesc').placeholder = t('lessonDescriptionPlaceholder');
     $('tName').value = safeGet(NAME_KEY) || '';
     if (safeGet(NAME_KEY)) safeSet(NAME_TRACKED_KEY, '1'); // a name saved before is not "new"
     $('lessonLen').innerHTML = lengths.map((n) => `<option value="${n}">${esc(lenLabel(n))}</option>`).join('');
@@ -106,11 +110,11 @@ async function main() {
   function buildLink() {
     const expiresAt = expiryDate();
     // timeZone: the zone the times are written in, so students on another clock can be told
-    const extra = lessons ? { teacher: teacherName(), length: lessonLength(), maxPicks: pickLimit(), timeZone: tz } : {};
+    const extra = lessons ? { teacher: teacherName(), length: lessonLength(), maxPicks: pickLimit(), timeZone: tz, title: lessonTitle(), description: lessonDescription() } : {};
     return pageBase + '#o=' + encodeOffer(currentSlots(), { ...(expiresAt ? { expiresAt } : {}), ...extra });
   }
   const buildText = (link) => (lessons
-    ? buildOfferText({ template: msgTemplate(config, lang, 'offerLessons'), teacher: teacherName(), length: lessonLength(), limit: pickLimit(), slots: currentSlots(), link, lang, t })
+    ? buildOfferText({ template: msgTemplate(config, lang, 'offerLessons'), teacher: teacherName(), length: lessonLength(), limit: pickLimit(), slots: currentSlots(), link, lang, t, title: lessonTitle(), description: lessonDescription() })
     : fillTemplate(msgTemplate(config, lang, 'offer'), {
       provider: providerName, slots: formatSlotList(currentSlots(), lang, (n) => t('everyMin', { n })), link,
     }));
@@ -239,6 +243,9 @@ async function main() {
       renderGrid(); refresh();
     });
     $('pickLimit').addEventListener('change', () => { safeSet(LIMIT_KEY, $('pickLimit').value); refresh(); });
+    // The title and description belong to one offer, so they are not remembered between offers.
+    $('tTitle').addEventListener('input', refresh);
+    $('tDesc').addEventListener('input', refresh);
     $('tName').addEventListener('input', () => {
       const name = cleanName($('tName').value);
       if (name && !safeGet(NAME_TRACKED_KEY)) { safeSet(NAME_TRACKED_KEY, '1'); track('teacher-name-set'); } // once, not every retype

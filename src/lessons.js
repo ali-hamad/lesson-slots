@@ -8,9 +8,12 @@ export function lengthLabel(minutes, t) {
   return minutes === 60 ? t('lenHour') : t('lenMinutes', { n: minutes });
 }
 
-/** The teacher's message: who is offering, the lesson length, the pick limit, every time on its own line, the link. */
-export function buildOfferText({ template, teacher, length, limit, slots, link, lang, t }) {
+/** The teacher's message: who is offering, the lesson length, the optional title and description, the pick limit, every time on its own line, the link. */
+export function buildOfferText({ template, teacher, length, limit, slots, link, lang, t, title, description }) {
+  // {about} is the optional title (bold in WhatsApp) and description, set apart by blank lines; without them it is one space.
+  const block = [title && `*${title}*`, description].filter(Boolean).join('\n');
   return fillTemplate(template, {
+    about: block ? `\n\n${block}\n\n` : ' ',
     teacher: teacher || t('yourTeacher'),
     length: lengthLabel(length, t),
     limit,

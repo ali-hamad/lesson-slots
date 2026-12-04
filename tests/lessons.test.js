@@ -94,3 +94,14 @@ test('zone check: same wall-clock time is fine (even with a different zone name)
   assert.equal(zoneStatus('Asia/Hebron', 'Europe/London', now).differs, true); // 2 hours apart in winter
   assert.equal(zoneStatus('Pacific/Auckland', 'UTC', now).differs, true); // even the date differs
 });
+
+test('buildOfferText: optional title and description sit between the greeting and the pick request', () => {
+  const base = { template: tpl('en', 'offerLessons'), teacher: 'Sara', length: 60, limit: 2, slots: SLOTS.slice(0, 2), link: 'L', lang: 'en', t: en };
+  const plain = buildOfferText(base);
+  assert.match(plain, /\(1 hour\)\. Please pick up to 2:/); // unchanged when empty
+  const full = buildOfferText({ ...base, title: 'Math', description: 'Bring a notebook' });
+  assert.match(full, /\(1 hour\)\.\n\n\*Math\*\nBring a notebook\n\nPlease pick up to 2:/);
+  assert.match(buildOfferText({ ...base, description: 'Only text' }), /\.\n\nOnly text\n\nPlease/);
+  const ar = buildOfferText({ ...base, lang: 'ar', template: tpl('ar', 'offerLessons'), t: makeT('ar'), title: 'الرياضيات' });
+  assert.match(ar, /\*الرياضيات\*/);
+});
