@@ -4,7 +4,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
-## [Unreleased]
+## [0.3.2] - 2026-12-04
 
 ### Changed
 - The student screenshots on the demo page (English and Arabic) now show the lesson title, description and the time zone note.
