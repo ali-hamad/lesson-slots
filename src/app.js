@@ -29,6 +29,7 @@ async function main() {
     $('homeHelpEl').textContent = t('homeLessonsHelp');
     $('homeAsk').hidden = true; $('homeSee').hidden = true; $('homeSetup').hidden = true;
     $('homeProvider').textContent = t('homeTeacher');
+    $('homeDemo').hidden = false; // "how it works" for teachers and families
     $('homeProvider').classList.add('primary');
     $('homeProvider').classList.remove('ghost');
     show('home');

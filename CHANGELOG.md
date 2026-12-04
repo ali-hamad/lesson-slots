@@ -12,6 +12,7 @@ First release of the lessons mode. Checked by the maintainer on a phone: WhatsAp
 - **Lessons mode** (`"mode": "lessons"`, now the shipped `config.json`): teachers and students, over WhatsApp only.
 - **Teacher page:** remembered name, lesson length (30 minutes or 1 hour), a per-offer pick limit (1, 2 or 3), a generic week (every day, 08:00 to 17:00), nothing ticked to start; no PIN, no setup, no recipient field; sends through WhatsApp's own chooser (no number), with the native Share button as a backup.
 - **Student page:** pick up to the teacher's limit (a limit of 1 replaces the earlier pick), student's name only, message listing every pick and the teacher, reminder to reply in the chat where the link arrived, resume after a reload.
+- **Demo and usage guide for teachers** (`demo.html`, English and Arabic with a language switch): what it does, 5 steps for teachers and 4 for students with real screenshots in both languages, and buttons to open the teacher page or a sample student view whose dates are always fresh. Linked from the home page and the repository description.
 - **Offer format v2:** teacher name (base64url, cleaned), lesson length and pick limit inside the link; clinic offers stay v1.
 - `timeZone: "auto"` (each device's own time zone), usage events for the lessons features (reported only if telemetry is switched on), tests that keep English and Arabic text in sync, and a guide for teachers and families (`docs/lessons-guide.md`).
 

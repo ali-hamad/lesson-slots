@@ -95,6 +95,7 @@ export const en = {
     learnMore: 'Learn more',
     homeLessonsTitle: 'Lesson times',
     homeLessonsHelp: 'Students: open the link your teacher sent you on WhatsApp to choose your lesson times. Teachers: tap the button below.',
+    homeDemo: 'How it works (demo)',
     homeTeacher: 'I am a teacher: send lesson times',
     provLessonsTitle: 'Send lesson times',
     provLessonsHelp: 'Tap the times you can teach, choose how long each lesson is and how many times a student may pick, then send the link on WhatsApp.',

@@ -10,7 +10,7 @@ const brand = config.brand || {};
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
-for (const f of ['index.html', 'provider.html', 'setup.html', 'config.json']) cpSync(f, `dist/${f}`);
+for (const f of ['index.html', 'provider.html', 'setup.html', 'demo.html', 'config.json']) cpSync(f, `dist/${f}`);
 for (const d of ['assets', 'src']) cpSync(d, `dist/${d}`, { recursive: true });
 
 // A logo uploaded on the setup page is embedded in config.json as a data URL. Link previews and favicons
@@ -51,7 +51,7 @@ const meta = [
 // One id for the HTML and the scripts, so a stale cached page can tell it is out of date (see ensureFresh).
 const buildId = (process.env.GITHUB_SHA || process.env.CF_PAGES_COMMIT_SHA || Date.now().toString(36)).slice(0, 12);
 writeFileSync('dist/src/build-id.js', `export const BUILD_ID = '${buildId}';\n`);
-for (const f of ['index.html', 'provider.html', 'setup.html']) {
+for (const f of ['index.html', 'provider.html', 'setup.html', 'demo.html']) {
   const p = `dist/${f}`;
   writeFileSync(p, readFileSync(p, 'utf8').replace('<meta name="build" content="dev">', `<meta name="build" content="${buildId}">`));
 }

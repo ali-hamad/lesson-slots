@@ -4,6 +4,8 @@ A free slot picker for **teachers and students**, over WhatsApp. A teacher taps 
 
 **Use it now:** https://ali-hamad.github.io/lesson-slots/ (teachers open the page, students open the link their teacher sends).
 
+**Demo and usage guide for teachers:** [English](https://ali-hamad.github.io/lesson-slots/demo.html?lang=en) · [العربية](https://ali-hamad.github.io/lesson-slots/demo.html?lang=ar)
+
 ## How it works
 
 **The teacher** (on their own phone, nothing to set up):
