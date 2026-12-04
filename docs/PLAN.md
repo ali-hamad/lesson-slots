@@ -1,6 +1,6 @@
 # Plan: lessons mode
 
-Status: **built and released as 0.2.0** (see the changelog). Built: lessons mode switch, generic week, teacher page, offer format v2, student multi-pick, WhatsApp chooser, usage events (off), English and Arabic, tests and docs. **Verified by the maintainer on a phone:** WhatsApp's chooser (opened with no number) lists groups, so sending to and replying in a group works; other devices and WhatsApp versions are untested. This document records what was agreed and why.
+Status: **built and released** (latest version in the changelog). Built: lessons mode switch, generic week, teacher page, offer format v2, student multi-pick, WhatsApp chooser, usage events (off), English and Arabic, tests and docs. **Verified by the maintainer on a phone:** WhatsApp's chooser (opened with no number) lists groups, so sending to and replying in a group works; other devices and WhatsApp versions are untested. This document records what was agreed and why.
 
 ## The idea
 A stateless slot picker for teachers and students. Nothing about availability is stored: the **teacher** manages their own availability simply by choosing which times to send. The app only supports the **slot picking**.
